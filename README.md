@@ -1,8 +1,14 @@
 # IT
 
-Tamsus atmosferinis platformeris naršyklei. Mažas šešėlis, vardu IT, keliauja per rūku apgaubtą mišką, kuriame pilna spąstų, ir ieško šviesos.
+Niūrus, tamsus platformeris naršyklei. Mažas raudonas velniukas IT su švytinčiais ragiukais klaidžioja po tamsų mišką, pilną spąstų ir baisių padarų. Jo ragiukai šviečia tamsoje, o padarus jis gali sudeginti liepsna.
 
-Žaidimą sudaro vienas `index.html` failas. Jam nereikia jokių bibliotekų ar paveikslėlių, o garsai sugeneruojami pačioje naršyklėje.
+Žaidimą sudaro vienas `index.html` failas. Jam nereikia jokių bibliotekų ar paveikslėlių. Niūrią muziką ir garsus naršyklė sugeneruoja pati: žemą dūzgimą, šnabždesius, varpą, širdies plakimą ir griaustinį.
+
+## Priešai
+
+- **Šliužas**: žemai šliaužiantis padaras raudonomis akimis. Jį sudegina 2 šūviai.
+- **Vaiduoklis**: skraido, praeina kiaurai sienas ir tyliai artėja. Jį sudegina 2 šūviai.
+- **Kolosas**: didelis, lėtas, su šakotais ragais. Jį sudegina 5 šūviai.
 
 ## Lygiai
 
@@ -19,7 +25,8 @@ Tamsus atmosferinis platformeris naršyklei. Mažas šešėlis, vardu IT, keliau
 | Veiksmas | Klaviatūra | Telefonas |
 |---|---|---|
 | Judėti | ← → arba A D | ◀ ▶ mygtukai |
-| Šokti | Tarpas, ↑, W | ▲ mygtukas |
+| Šokti (paspaudus antrą kartą ore – aukščiau) | Tarpas, ↑, W | ▲ mygtukas |
+| Liepsna | X, F, J, K arba Ctrl | 🔥 mygtukas |
 | Pradėti nuo kontrolinio taško | R | — |
 | Pauzė | P arba Esc | — |
 | Garsas įjungti / išjungti | M | — |
@@ -37,7 +44,7 @@ Atidaryk `index.html` naršyklėje. Daugiau nieko daryti nereikia.
 2. Spausk **uploading an existing file** ir įkelk `index.html` bei `README.md`, tada **Commit changes**.
 3. Atsidaryk **Settings → Pages**.
 4. Skiltyje **Source** pasirink `Deploy from a branch`, šaką `main`, aplanką `/ (root)` ir spausk **Save**.
-5. Maždaug po minutės žaidimas bus pasiekiamas adresu `https://TAVO-VARDAS.github.io/IT/`.
+5. Maždaug po minutės žaidimas bus pasiekiamas adresu `https://fojerbachas.github.io/IT/`.
 
 Jei naudoji komandinę eilutę:
 
@@ -58,6 +65,7 @@ Kiekvienas lygis aprašytas `index.html` faile kaip funkcija (`lv1` … `lv5`). 
 - `BL(L, x1, y1, x2, y2)`: kabantis blokas
 - `SP(L, nuo, iki, viršus)`: spygliai
 - `WA(L, nuo, iki, paviršius)`: vanduo
+- `EN(L, 'crawler' | 'wraith' | 'brute', x, eilutė)`: priešas
 - `BOX`: dėžė, `TRAP`: spąstai, `SAW`: pjūklas, `PEND`: švytuoklė
 - `MP`, `VP`: horizontaliai ir vertikaliai judančios platformos
 - `FP`: krentanti lenta

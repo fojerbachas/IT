@@ -1,0 +1,66 @@
+# IT
+
+Tamsus atmosferinis platformeris naršyklei. Mažas šešėlis, vardu IT, keliauja per rūku apgaubtą mišką, kuriame pilna spąstų, ir ieško šviesos.
+
+Žaidimą sudaro vienas `index.html` failas. Jam nereikia jokių bibliotekų ar paveikslėlių, o garsai sugeneruojami pačioje naršyklėje.
+
+## Lygiai
+
+1. **Miškas**: bėgimas, šuoliai, spygliai ir pirmieji spąstai
+2. **Senoji lentpjūvė**: dėžes reikia stumti ir ant jų lipti
+3. **Geležiniai dantys**: pjūklai, švytuoklės ir krentančios lentos
+4. **Juodas vanduo**: kabančios platformos virš vandens
+5. **Šešėlis**: reikia pabėgti nuo besivejančio padaro
+
+Žaidimas išsaugo, iki kurio lygio nueita, todėl kitą kartą galima tęsti nuo ten.
+
+## Valdymas
+
+| Veiksmas | Klaviatūra | Telefonas |
+|---|---|---|
+| Judėti | ← → arba A D | ◀ ▶ mygtukai |
+| Šokti | Tarpas, ↑, W | ▲ mygtukas |
+| Pradėti nuo kontrolinio taško | R | — |
+| Pauzė | P arba Esc | — |
+| Garsas įjungti / išjungti | M | — |
+| Naujas žaidimas (pradžios ekrane) | N | „naujas žaidimas“ |
+
+Žaidžiant telefone, geriausia jį laikyti gulsčiai.
+
+## Kaip paleisti
+
+Atidaryk `index.html` naršyklėje. Daugiau nieko daryti nereikia.
+
+## Kaip įkelti į GitHub ir paskelbti (GitHub Pages)
+
+1. GitHub svetainėje spausk **New repository**, pavadink jį `IT` ir sukurk.
+2. Spausk **uploading an existing file** ir įkelk `index.html` bei `README.md`, tada **Commit changes**.
+3. Atsidaryk **Settings → Pages**.
+4. Skiltyje **Source** pasirink `Deploy from a branch`, šaką `main`, aplanką `/ (root)` ir spausk **Save**.
+5. Maždaug po minutės žaidimas bus pasiekiamas adresu `https://TAVO-VARDAS.github.io/IT/`.
+
+Jei naudoji komandinę eilutę:
+
+```bash
+git init
+git add .
+git commit -m "IT – pirmoji versija"
+git branch -M main
+git remote add origin https://github.com/TAVO-VARDAS/IT.git
+git push -u origin main
+```
+
+## Kaip pridėti naujų lygių
+
+Kiekvienas lygis aprašytas `index.html` faile kaip funkcija (`lv1` … `lv5`). Lygiai statomi iš paprastų komandų, koordinatės nurodomos plytelėmis (viena plytelė yra 32 px):
+
+- `G(L, nuo, iki, viršus)`: žemė
+- `BL(L, x1, y1, x2, y2)`: kabantis blokas
+- `SP(L, nuo, iki, viršus)`: spygliai
+- `WA(L, nuo, iki, paviršius)`: vanduo
+- `BOX`: dėžė, `TRAP`: spąstai, `SAW`: pjūklas, `PEND`: švytuoklė
+- `MP`, `VP`: horizontaliai ir vertikaliai judančios platformos
+- `FP`: krentanti lenta
+- `CP`: kontrolinis taškas, `START`: pradžia, `EXIT`: išėjimas
+
+Parašytą funkciją pridėk į masyvą `LEVELS`, o jos numerį romėniškais skaitmenimis į `ROMAN`.

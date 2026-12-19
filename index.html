@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#000000">
 <title>IT</title>
 <style>
-  html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-  canvas{display:block;width:100vw;height:100vh}
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  canvas{display:block;width:100vw;height:100vh;touch-action:none}
+  *{touch-action:none}
   #touch{position:fixed;inset:0;pointer-events:none;display:none}
   .btn{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;
        border:1px solid rgba(150,45,32,.32);
@@ -371,7 +372,7 @@ function loadLevel(i) {
 function spawnPlayer() {
   const s = cpi >= 0 ? L.cps[cpi] : L.start;
   P = { x: s.x, y: s.y, px: s.x, py: s.y, w: 14, h: 28, vx: 0, vy: 0, onGround: false, ground: null, face: 1, anim: 0, coyote: 0, jumpBuf: 0, air: 1,
-    dead: false, deadT: 0, deathType: '', pushT: 0, dragT: 0, fireCd: 0, fireT: 0, sq: 0, flip: 0 };
+    dead: false, deadT: 0, deathType: '', pushT: 0, dragT: 0, fireCd: 0, fireT: 0, sq: 0, flip: 0, jumpT: 1 };
 }
 function respawn() {
   const keep = cpi; L = build(li); cpi = keep;
@@ -515,13 +516,14 @@ function updatePlayer(dt) {
   if (P.onGround) { P.coyote = 0.1; P.air = 1; } else P.coyote -= dt;
   if (ctl && jumpQ) {
     if (P.coyote > 0) groundJump();
-    else if (P.air > 0) { P.air = 0; P.vy = -JUMP2; P.flip = 1; sfx('jump2'); embers(P.x + P.w / 2, P.y + P.h, 18, 110, -40); P.sq = -0.35; }
+    else if (P.air > 0) { P.air = 0; P.jumpT = 0; P.vy = -JUMP2; P.flip = 1; sfx('jump2'); embers(P.x + P.w / 2, P.y + P.h, 18, 110, -40); P.sq = -0.35; }
     else P.jumpBuf = 0.13;
   }
   jumpQ = false;
   P.jumpBuf -= dt;
   if (P.jumpBuf > 0 && P.coyote > 0) groundJump();
-  if (P.vy < 0 && !jumpHeld()) P.vy += GRAV * 1.25 * dt;
+  P.jumpT += dt;
+  if (P.vy < 0 && !jumpHeld() && P.jumpT > 0.13) P.vy += GRAV * 1.25 * dt;
   P.vy = Math.min(P.vy + GRAV * dt, 900);
   if (ctl && fireHeld() && P.fireCd <= 0) shoot();
   const wasG = P.onGround, preVy = P.vy;
@@ -557,7 +559,7 @@ function updatePlayer(dt) {
   L.cps.forEach((c, i) => { if (i > cpi && P.x >= c.x - 4) cpi = i; });
   if (L.exit && ov(P, L.exit)) { state = 'exiting'; exitT = 0; sfx('exit'); }
 }
-function groundJump() { P.vy = -JUMP; P.jumpBuf = 0; P.coyote = 0; P.onGround = false; P.ground = null; P.sq = -0.25; sfx('jump'); }
+function groundJump() { P.jumpT = 0; P.vy = -JUMP; P.jumpBuf = 0; P.coyote = 0; P.onGround = false; P.ground = null; P.sq = -0.25; sfx('jump'); }
 
 /* ---------- priešai ir liepsna ---------- */
 function updateEnemy(e, dt) {
@@ -1337,6 +1339,13 @@ menu.addEventListener('pointerdown', e => {
   else if (a === 'cp') { setPause(false); if (!P.dead) die('fall'); }
   else if (a === 'home') { setPause(false); saved = li; store('it_level', String(li)); state = 'title'; showHud(false); loadLevel(0); fade = 0; }
 });
+
+// iPhone Safari: neleidžiam priartinti dvigubu bakstelėjimu ar dviem pirštais
+document.addEventListener('touchstart', e => { if (e.touches.length > 1 || e.target.closest('.btn')) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchend', e => { e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 
 /* ---------- ciklas ---------- */
 addEventListener('resize', resize);

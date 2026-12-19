@@ -28,7 +28,7 @@ Niūrus, tamsus platformeris naršyklei. Mažas raudonas velniukas IT su švytin
 | Šokti (paspaudus antrą kartą ore – aukščiau) | Tarpas, ↑, W | ▲ mygtukas |
 | Liepsna | X, F, J, K arba Ctrl | 🔥 mygtukas |
 | Pradėti nuo kontrolinio taško | R | — |
-| Pauzė | P arba Esc | — |
+| Pauzė (meniu: tęsti, garsas, nuo kontrolinio taško, į pradžią) | P arba Esc, arba ⏸ mygtukas | ⏸ mygtukas viršuje |
 | Garsas įjungti / išjungti | M | — |
 | Naujas žaidimas (pradžios ekrane) | N | „naujas žaidimas“ |
 
@@ -63,6 +63,7 @@ Kiekvienas lygis aprašytas `index.html` faile kaip funkcija (`lv1` … `lv5`). 
 
 - `G(L, nuo, iki, viršus)`: žemė
 - `BL(L, x1, y1, x2, y2)`: kabantis blokas
+- `HILL(L, nuo, iki, aukštis)`: švelni kalva (aukštis plytelėmis, pvz. 0.8)
 - `SP(L, nuo, iki, viršus)`: spygliai
 - `WA(L, nuo, iki, paviršius)`: vanduo
 - `EN(L, 'crawler' | 'wraith' | 'brute', x, eilutė)`: priešas

@@ -9,23 +9,44 @@
   html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
   canvas{display:block;width:100vw;height:100vh}
   #touch{position:fixed;inset:0;pointer-events:none;display:none}
-  .btn{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;
-       border:2px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);pointer-events:auto;
-       display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.3);font:26px sans-serif;touch-action:none}
-  .btn.on{background:rgba(255,120,60,.18);border-color:rgba(255,140,80,.35)}
+  .btn{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;
+       border:1px solid rgba(150,45,32,.32);
+       background:radial-gradient(circle at 50% 38%,rgba(46,12,9,.55),rgba(0,0,0,.62) 70%);
+       box-shadow:inset 0 0 14px rgba(0,0,0,.9),0 0 12px rgba(110,18,8,.22);
+       pointer-events:auto;display:flex;align-items:center;justify-content:center;touch-action:none;
+       transition:box-shadow .12s,border-color .12s}
+  .btn svg{width:58%;height:58%;fill:none;stroke:rgba(214,196,182,.5);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;
+       filter:drop-shadow(0 0 3px rgba(255,70,25,.25));transition:stroke .12s}
+  .btn.on{border-color:rgba(255,110,50,.55);box-shadow:inset 0 0 16px rgba(0,0,0,.6),0 0 22px rgba(255,70,20,.45)}
+  .btn.on svg{stroke:rgba(255,190,130,.95)}
   #bl{left:calc(20px + env(safe-area-inset-left))}
-  #br{left:calc(110px + env(safe-area-inset-left))}
-  #bf{right:calc(124px + env(safe-area-inset-right));bottom:calc(36px + env(safe-area-inset-bottom))}
-  #bj{right:calc(22px + env(safe-area-inset-right));width:90px;height:90px}
+  #br{left:calc(108px + env(safe-area-inset-left))}
+  #bf{right:calc(122px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom))}
+  #bj{right:calc(22px + env(safe-area-inset-right));width:88px;height:88px}
+  #pb{position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));width:46px;height:46px;bottom:auto;display:none}
+  #menu{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+        background:radial-gradient(ellipse at center,rgba(18,3,2,.78),rgba(0,0,0,.94));font-family:Georgia,"Times New Roman",serif}
+  #menu .t{color:#b81818;font-size:min(13vw,13vh);letter-spacing:.25em;margin-bottom:12px;text-shadow:0 0 24px rgba(255,50,10,.7)}
+  #menu button{background:none;border:none;color:rgba(214,204,192,.72);font:inherit;font-size:min(5vw,5.2vh);letter-spacing:.12em;
+        padding:6px 22px;cursor:pointer;transition:color .15s,text-shadow .15s}
+  #menu button:hover,#menu button:active{color:#ffd2b0;text-shadow:0 0 14px rgba(255,80,30,.8)}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="touch">
-  <div class="btn" id="bl">&#9664;</div>
-  <div class="btn" id="br">&#9654;</div>
-  <div class="btn" id="bf">&#128293;</div>
-  <div class="btn" id="bj">&#9650;</div>
+  <div class="btn" id="bl"><svg viewBox="0 0 48 48"><path d="M30 10 Q20 18 15 24 Q20 30 30 38"/><path d="M36 17 Q30 21 27 24 Q30 27 36 31" opacity=".5"/></svg></div>
+  <div class="btn" id="br"><svg viewBox="0 0 48 48"><path d="M18 10 Q28 18 33 24 Q28 30 18 38"/><path d="M12 17 Q18 21 21 24 Q18 27 12 31" opacity=".5"/></svg></div>
+  <div class="btn" id="bf"><svg viewBox="0 0 48 48"><path d="M24 7 C27 15 34 18 34 28 C34 35 29 40 24 40 C19 40 14 35 14 29 C14 23 18 21 19 15 C21 19 22 21 24 23 C25 18 25 13 24 7 Z"/><path d="M24 40 C21 40 19.5 37 20.5 34 C21.5 31 24 30 24 27 C26.5 30 28 32 27.5 35 C27 38 26 40 24 40 Z" opacity=".6"/></svg></div>
+  <div class="btn" id="bj"><svg viewBox="0 0 48 48"><path d="M12 29 Q19 21 24 15 Q29 21 36 29"/><path d="M16 37 Q21 32 24 28 Q27 32 32 37" opacity=".5"/></svg></div>
+</div>
+<div class="btn" id="pb"><svg viewBox="0 0 48 48"><path d="M18 14 L18 34"/><path d="M30 14 L30 34"/></svg></div>
+<div id="menu">
+  <div class="t">IT</div>
+  <button data-a="resume">tęsti</button>
+  <button data-a="mute" id="mMute">garsas: įjungtas</button>
+  <button data-a="cp">nuo kontrolinio taško</button>
+  <button data-a="home">į pradžią</button>
 </div>
 <script>
 'use strict';
@@ -53,10 +74,11 @@ const IX = e => e.px === undefined ? e.x : e.px + (e.x - e.px) * RA;
 const IY = e => e.py === undefined ? e.y : e.py + (e.y - e.py) * RA;
 
 /* ---------- lygių statybos įrankiai ---------- */
-// plytelės: 0 tuščia, 1 žemė, 2 spygliai, 3 vanduo
-function base(w) { return { w, g: Array.from({ length: ROWS }, () => new Uint8Array(w)), boxes: [], plats: [], saws: [], pends: [], traps: [], enemies: [], cps: [], start: null, exit: null, chase: false, ch: null, seed: 1, dark: 0.5, name: '' }; }
+// plytelės: 0 tuščia, 1 žemė (reljefas), 2 spygliai, 3 vanduo, 4 kabantis blokas
+function base(w) { return { w, g: Array.from({ length: ROWS }, () => new Uint8Array(w)), boxes: [], plats: [], saws: [], pends: [], traps: [], enemies: [], hills: [], cps: [], start: null, exit: null, chase: false, ch: null, seed: 1, dark: 0.5, name: '' }; }
 const G = (L, a, b, top) => { for (let x = a; x <= b; x++) for (let y = top; y < ROWS; y++) L.g[y][x] = 1; };
-const BL = (L, a, top, b, bot) => { for (let x = a; x <= b; x++) for (let y = top; y <= bot; y++) L.g[y][x] = 1; };
+const BL = (L, a, top, b, bot) => { for (let x = a; x <= b; x++) for (let y = top; y <= bot; y++) L.g[y][x] = 4; };
+const HILL = (L, a, b, h) => L.hills.push({ x0: a * T, x1: (b + 1) * T, h: h * T });
 const SP = (L, a, b, top) => { for (let x = a; x <= b; x++) L.g[top - 1][x] = 2; };
 const WA = (L, a, b, surf) => { for (let x = a; x <= b; x++) { for (let y = surf; y < ROWS - 1; y++) L.g[y][x] = 3; L.g[ROWS - 1][x] = 1; } };
 const BOX = (L, tx, top) => L.boxes.push({ x: tx * T + 1, y: top * T - 30, w: 30, h: 30, vy: 0, box: true });
@@ -79,66 +101,112 @@ const EN = (L, type, tx, row) => {
 /* ---------- 5 lygiai ---------- */
 function lv1() { // Miškas — šuoliai, dvigubas šuolis, liepsna
   const L = base(150); L.name = 'Miškas'; L.seed = 11; L.dark = 0.5;
-  G(L, 0, 30, 14); START(L, 3, 14); EN(L, 'crawler', 22, 14);
+  G(L, 0, 30, 14); START(L, 3, 14); EN(L, 'crawler', 22, 14); HILL(L, 6, 15, 0.8);
   G(L, 31, 40, 13);
   G(L, 45, 62, 13); SP(L, 52, 53, 13); CP(L, 57, 13);
   G(L, 63, 72, 10);
-  G(L, 77, 92, 11); EN(L, 'wraith', 88, 7);
+  G(L, 77, 92, 11); EN(L, 'wraith', 88, 7); HILL(L, 79, 86, 0.9);
   BL(L, 96, 10, 98, 10); BL(L, 102, 8, 104, 8);
   G(L, 109, 128, 11); CP(L, 111, 11); SP(L, 116, 117, 11); EN(L, 'crawler', 122, 11); TRAP(L, 126, 11);
-  G(L, 129, 149, 12); EXIT(L, 141, 12);
+  G(L, 129, 149, 12); HILL(L, 130, 137, 1.0); EXIT(L, 141, 12);
   return L;
 }
 function lv2() { // Senoji lentpjūvė — dėžės
   const L = base(145); L.name = 'Senoji lentpjūvė'; L.seed = 23; L.dark = 0.58;
-  G(L, 0, 25, 14); START(L, 3, 14); BOX(L, 12, 14); EN(L, 'crawler', 20, 14);
+  G(L, 0, 25, 14); START(L, 3, 14); BOX(L, 12, 14); EN(L, 'crawler', 20, 14); HILL(L, 1, 8, 0.6);
   G(L, 26, 40, 8);
   G(L, 41, 70, 14); SP(L, 41, 44, 14); CP(L, 47, 14);
   G(L, 48, 54, 12); BOX(L, 51, 12); EN(L, 'brute', 62, 14);
   G(L, 66, 80, 8); TRAP(L, 74, 8);
-  G(L, 81, 110, 13); EN(L, 'wraith', 92, 8); SP(L, 88, 89, 13); CP(L, 95, 13); BOX(L, 101, 13);
-  G(L, 111, 144, 7); EXIT(L, 134, 7);
+  G(L, 81, 110, 13); HILL(L, 82, 87, 0.6); EN(L, 'wraith', 92, 8); SP(L, 88, 89, 13); CP(L, 95, 13); BOX(L, 101, 13);
+  G(L, 111, 144, 7); HILL(L, 113, 128, 1.2); EXIT(L, 134, 7);
   return L;
 }
 function lv3() { // Geležiniai dantys — pjūklai ir krentančios lentos
   const L = base(151); L.name = 'Geležiniai dantys'; L.seed = 37; L.dark = 0.66;
-  G(L, 0, 20, 14); START(L, 3, 14);
+  G(L, 0, 20, 14); START(L, 3, 14); HILL(L, 4, 10, 0.7);
   SAW(L, 14, 11, { ay: 56, sp: 2.2 });
   FP(L, 23, 13); FP(L, 28, 13); FP(L, 33, 13);
   G(L, 39, 58, 14); CP(L, 41, 14);
   PEND(L, 48, 7, 205, 0); PEND(L, 54, 7, 205, Math.PI);
   G(L, 59, 74, 12); SAW(L, 65, 12); SAW(L, 70, 12, { ax: 40, sp: 1.6 }); EN(L, 'wraith', 68, 7);
   MP(L, 76, 89, 12);
-  G(L, 94, 112, 12); CP(L, 96, 12); EN(L, 'crawler', 104, 12);
+  G(L, 94, 112, 12); CP(L, 96, 12); HILL(L, 98, 105, 0.8); EN(L, 'crawler', 104, 12);
   FP(L, 115, 12); FP(L, 120, 12); FP(L, 125, 12); SAW(L, 122, 8, { ay: 40, sp: 2.5 });
-  G(L, 129, 150, 12); EN(L, 'brute', 138, 12); EXIT(L, 145, 12);
+  G(L, 129, 150, 12); HILL(L, 131, 137, 0.9); EN(L, 'brute', 138, 12); EXIT(L, 145, 12);
   return L;
 }
 function lv4() { // Juodas vanduo
   const L = base(146); L.name = 'Juodas vanduo'; L.seed = 53; L.dark = 0.72;
-  G(L, 0, 18, 13); START(L, 3, 13);
+  G(L, 0, 18, 13); START(L, 3, 13); HILL(L, 5, 12, 0.8);
   WA(L, 19, 23, 14); G(L, 24, 25, 12); WA(L, 26, 29, 14);
-  G(L, 30, 45, 12); CP(L, 33, 12); EN(L, 'crawler', 40, 12);
+  G(L, 30, 45, 12); CP(L, 33, 12); HILL(L, 35, 40, 0.7); EN(L, 'crawler', 40, 12);
   WA(L, 46, 74, 14); MP(L, 47, 70, 12, 3, 0.45); EN(L, 'wraith', 60, 7);
   G(L, 75, 90, 12); CP(L, 78, 12); EN(L, 'brute', 87, 12);
   WA(L, 91, 109, 14); VP(L, 93, 13, 7); BL(L, 98, 7, 104, 7); TRAP(L, 101, 7); VP(L, 106, 7, 13);
-  G(L, 110, 145, 12); CP(L, 112, 12); EN(L, 'wraith', 122, 8); EN(L, 'wraith', 131, 7); EXIT(L, 138, 12);
+  G(L, 110, 145, 12); CP(L, 112, 12); HILL(L, 114, 122, 1.0); EN(L, 'wraith', 122, 8); EN(L, 'wraith', 131, 7); EXIT(L, 138, 12);
   return L;
 }
 function lv5() { // Šešėlis — gaudynės
   const L = base(181); L.name = 'Šešėlis'; L.seed = 71; L.dark = 0.8; L.chase = true;
   G(L, 0, 19, 13); START(L, 6, 13);
-  G(L, 25, 39, 13); SP(L, 32, 33, 13); EN(L, 'crawler', 37, 13);
+  G(L, 25, 39, 13); HILL(L, 26, 30, 0.6); SP(L, 32, 33, 13); EN(L, 'crawler', 37, 13);
   G(L, 40, 52, 10); CP(L, 42, 10);
-  G(L, 57, 72, 12); EN(L, 'wraith', 66, 8);
+  G(L, 57, 72, 12); HILL(L, 58, 64, 0.8); EN(L, 'wraith', 66, 8);
   FP(L, 75, 12); FP(L, 80, 12); FP(L, 85, 12);
   G(L, 90, 105, 12); CP(L, 92, 12); SAW(L, 97, 12); TRAP(L, 102, 12);
   G(L, 106, 120, 9);
   G(L, 126, 142, 11); CP(L, 128, 11); SP(L, 133, 134, 11); EN(L, 'crawler', 139, 11);
-  G(L, 147, 180, 12); EXIT(L, 168, 12);
+  G(L, 147, 180, 12); HILL(L, 149, 160, 1.1); EXIT(L, 168, 12);
   return L;
 }
 const LEVELS = [lv1, lv2, lv3, lv4, lv5];
+
+/* ---------- glotnus reljefas: aukščių žemėlapis ---------- */
+const HR = 2, NOGROUND = 1e9, STEPUP = 8, TERRAIN = { terrain: true };
+function surfOf(Lv, x) { const i = Math.floor(x / HR); return i < 0 || i >= Lv.hf.length ? NOGROUND : Lv.hf[i]; }
+const surf = x => surfOf(L, x);
+const groundOf = (Lv, a) => Math.min(surfOf(Lv, a.x + 2), surfOf(Lv, a.x + a.w / 2), surfOf(Lv, a.x + a.w - 2));
+const groundY = a => groundOf(L, a);
+function finalize(Lv) {
+  const w = Lv.w, top = new Int16Array(w).fill(-1);
+  for (let x = 0; x < w; x++) for (let y = 0; y < ROWS; y++) if (Lv.g[y][x] === 1) { top[x] = y; break; }
+  Lv.top = top;
+  const n = w * T / HR, hf = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const c = Math.floor(i * HR / T); hf[i] = top[c] < 0 ? NOGROUND : top[c] * T; }
+  // vieno aukščio laipteliai → švelnūs nuolydžiai
+  for (let c = 0; c < w - 1; c++) {
+    const a = top[c], b = top[c + 1];
+    if (a < 0 || b < 0 || Math.abs(a - b) !== 1) continue;
+    const bx = (c + 1) * T;
+    for (let x = bx - 22; x < bx + 22; x += HR) { let u = (x - (bx - 22)) / 44; u = u * u * (3 - 2 * u); hf[x / HR | 0] = a * T + (b - a) * T * u; }
+  }
+  // kraštai (skardžiai ir bedugnės) — prie jų paviršius nebanguoja
+  const edges = [];
+  for (let c = 0; c < w - 1; c++) { const a = top[c], b = top[c + 1]; if ((a < 0) !== (b < 0) || (a >= 0 && b >= 0 && Math.abs(a - b) >= 2)) edges.push((c + 1) * T); }
+  let ei = 0;
+  for (let i = 0; i < n; i++) {
+    if (hf[i] >= NOGROUND) continue;
+    const x = i * HR + 1;
+    while (ei < edges.length - 1 && Math.abs(edges[ei + 1] - x) <= Math.abs(edges[ei] - x)) ei++;
+    const d = edges.length ? Math.abs(edges[ei] - x) : 999, fadeE = clamp((d - 6) / 46, 0, 1);
+    let y = hf[i];
+    for (const h of Lv.hills) if (x >= h.x0 && x <= h.x1) { const s = Math.sin(Math.PI * (x - h.x0) / (h.x1 - h.x0)); y -= h.h * s * s; }
+    y += (Math.sin(x * 0.021 + Lv.seed) * 2.4 + Math.sin(x * 0.057 + Lv.seed * 2) * 1.2) * fadeE;
+    hf[i] = y;
+  }
+  Lv.hf = hf;
+  // daiktai ant paviršiaus
+  Lv.spikes = [];
+  for (let x = 0; x < w; x++) for (let y = 0; y < ROWS; y++) if (Lv.g[y][x] === 2) Lv.spikes.push({ c: x, x: x * T });
+  for (const tr of Lv.traps) tr.y = surfOf(Lv, tr.x + tr.w / 2) - tr.h + 1;
+  for (const b of Lv.boxes) { const g = groundOf(Lv, b); if (g < NOGROUND && g > b.y + b.h - 40) b.y = g - b.h; }
+  for (const e of Lv.enemies) if (e.type !== 'wraith') { const g = groundOf(Lv, e); if (g < NOGROUND) e.y = g - e.h; }
+  for (const p of [Lv.start, ...Lv.cps]) { const g = groundOf(Lv, { x: p.x, w: 14 }); if (g < NOGROUND) p.y = g - 28; }
+  if (Lv.exit) { const e = Lv.exit; e.y = surfOf(Lv, e.x + e.w / 2) - e.h + 6; }
+  return Lv;
+}
+const build = i => finalize(LEVELS[i]());
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 
 /* ---------- garsas: niūri muzika ir efektai (WebAudio, be failų) ---------- */
@@ -235,7 +303,12 @@ function musicTick(dt) {
 }
 function sfx(k) {
   if (!AC) return;
-  if (k === 'jump') noise(0.09, 'lowpass', 900, 0.2);
+  if (k === 'jump') { const f = noise(0.17, 'bandpass', 480, 0.2, sfxG, 1.3); f.frequency.exponentialRampToValueAtTime(1500, AC.currentTime + 0.15); tone(250, 370, 0.07, 0.03, 'triangle'); }
+  else if (k === 'step' || k === 'stepw') { // kanopų žingsniai
+    const w = k === 'stepw', v = rnd(0.85, 1.15);
+    noise(0.07, 'lowpass', (w ? 650 : 360) * v, w ? 0.2 : 0.26);
+    noise(0.03, 'bandpass', (w ? 1300 : 2300) * v, w ? 0.07 : 0.1, sfxG, 5);
+  }
   else if (k === 'jump2') { const f = noise(0.35, 'bandpass', 600, 0.28, sfxG, 2); f.frequency.exponentialRampToValueAtTime(3000, AC.currentTime + 0.3); tone(180, 420, 0.25, 0.05, 'sawtooth'); }
   else if (k === 'land') noise(0.08, 'lowpass', 420, 0.25);
   else if (k === 'drag') noise(0.14, 'lowpass', 250, 0.1);
@@ -243,11 +316,18 @@ function sfx(k) {
   else if (k === 'burst') noise(0.25, 'lowpass', 1800, 0.22);
   else if (k === 'hit') { tone(160, 60, 0.15, 0.15); noise(0.12, 'bandpass', 1200, 0.15, sfxG, 2); }
   else if (k === 'scream') { tone(rnd(700, 900), rnd(120, 180), 0.9, 0.12, 'sawtooth', sfxG, 0, 0.02); tone(rnd(480, 560), 90, 1.1, 0.08, 'square', sfxG, 0.05, 0.02); noise(0.9, 'bandpass', 1800, 0.18, sfxG, 2); }
-  else if (k === 'death') { noise(0.7, 'lowpass', 1600, 0.45); tone(130, 34, 1.0, 0.3); }
-  else if (k === 'splash') { noise(0.9, 'lowpass', 2200, 0.35); tone(90, 40, 1.2, 0.2); }
+  else if (k === 'death') { noise(0.55, 'lowpass', 1500, 0.4); tone(130, 34, 1.0, 0.28); sting(); }
+  else if (k === 'splash') { noise(0.9, 'lowpass', 2200, 0.35); tone(90, 40, 1.2, 0.2); sting(0.25); }
+  else if (k === 'fall') { const f = noise(1.0, 'bandpass', 1400, 0.22, sfxG, 1.5); f.frequency.exponentialRampToValueAtTime(220, AC.currentTime + 0.9); noise(0.4, 'lowpass', 180, 0.4, sfxG, 1, 0.75); sting(0.3); }
   else if (k === 'trap') { tone(1200, 300, 0.07, 0.25, 'square'); noise(0.3, 'lowpass', 3000, 0.35); }
   else if (k === 'creakp') tone(180, 120, 0.4, 0.06, 'sawtooth');
   else if (k === 'exit') { tone(110, 110.5, 3, 0.07, 'sine', musicG); tone(164.8, 165, 3, 0.05, 'sine', musicG, 0.4); tone(233, 233, 2.6, 0.03, 'sine', musicG, 0.8); }
+}
+// liūdnas disonansinis „žūties“ akordas
+function sting(delay = 0.05) {
+  tone(392, 98, 1.3, 0.07, 'triangle', sfxG, delay, 0.01);
+  tone(415.3, 104, 1.3, 0.055, 'triangle', sfxG, delay + 0.03, 0.01);
+  tone(587, 147, 1.0, 0.025, 'sine', sfxG, delay + 0.06, 0.01);
 }
 function toggleMute() { muted = !muted; store('it_mute', muted ? '1' : '0'); if (master) master.gain.value = muted ? 0 : 0.8; }
 
@@ -282,7 +362,7 @@ function genLayers(seed) {
 
 function loadLevel(i) {
   const changed = !L || i !== li;
-  li = i; cpi = -1; killed = new Set(); L = LEVELS[i](); if (state === 'exiting') state = 'play';
+  li = i; cpi = -1; killed = new Set(); L = build(i); if (state === 'exiting') state = 'play';
   if (changed || !layers.length) genLayers(L.seed);
   spawnPlayer(); parts = []; shots = []; flashes = []; titleT = 0; lt = 0; boltT = rnd(8, 18);
   if (L.chase) L.ch = { x: P.x - 11 * T, y: P.y, delay: 2.4 };
@@ -294,7 +374,7 @@ function spawnPlayer() {
     dead: false, deadT: 0, deathType: '', pushT: 0, dragT: 0, fireCd: 0, fireT: 0, sq: 0, flip: 0 };
 }
 function respawn() {
-  const keep = cpi; L = LEVELS[li](); cpi = keep;
+  const keep = cpi; L = build(li); cpi = keep;
   L.enemies = L.enemies.filter(e => !killed.has(e.idx));
   spawnPlayer(); shots = []; parts = parts.filter(p => p.life > 0.3);
   if (L.chase) L.ch = { x: P.x - 9 * T, y: P.y, delay: 1.6 };
@@ -303,7 +383,7 @@ function respawn() {
 function startGame(fresh) {
   initAudio(); if (fresh) saved = 0;
   state = 'play'; fade = 1; jumpQ = false; loadLevel(clamp(saved, 0, LEVELS.length - 1));
-  document.getElementById('touch').style.display = isTouch ? 'block' : 'none';
+  showHud(true);
 }
 
 /* ---------- fizika ---------- */
@@ -312,7 +392,7 @@ function solidsFor(a, skip) {
   const x0 = Math.floor(a.x / T), x1 = Math.floor((a.x + a.w - 0.001) / T), y0 = Math.floor(a.y / T), y1 = Math.floor((a.y + a.h - 0.001) / T);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     if (x < 0 || x >= L.w) out.push({ x: x * T, y: y * T, w: T, h: T });
-    else if (y >= 0 && y < ROWS && L.g[y][x] === 1) out.push({ x: x * T, y: y * T, w: T, h: T });
+    else if (y >= 0 && y < ROWS && L.g[y][x] === 4) out.push({ x: x * T, y: y * T, w: T, h: T });
   }
   for (const b of L.boxes) if (b !== skip && !b.dead) out.push(b);
   for (const p of L.plats) if (p !== skip && p.active !== false) out.push(p);
@@ -321,7 +401,8 @@ function solidsFor(a, skip) {
 function solidAt(x, y) {
   const tx = Math.floor(x / T), ty = Math.floor(y / T);
   if (tx < 0 || tx >= L.w) return true;
-  if (ty >= 0 && ty < ROWS && L.g[ty][tx] === 1) return true;
+  if (ty >= 0 && ty < ROWS && L.g[ty][tx] === 4) return true;
+  if (y >= surf(x)) return true;
   const pt = { x, y, w: 0.1, h: 0.1 };
   for (const b of L.boxes) if (!b.dead && ov(pt, b)) return true;
   for (const p of L.plats) if (p.active !== false && ov(pt, p)) return true;
@@ -341,14 +422,31 @@ function moveX(a, dx, skip) {
     if (dx > 0) a.x = r.x - a.w; else a.x = r.x + r.w;
     if (a === P) a.vx = 0;
   }
+  // reljefas: skardis stabdo, nuolydis kelia aukštyn
+  const blocked = () => a.y + a.h > groundY(a) + STEPUP;
+  if (blocked()) {
+    const nx = a.x; a.x = sx;
+    if (!blocked()) {
+      let d = nx - sx;
+      for (let k = 0; k < 6; k++) { d *= 0.5; a.x = sx + d; if (!blocked()) break; a.x = sx; }
+      if (a === P) a.vx = 0;
+    } else a.x = nx; // jau buvo įstrigęs — leidžiam išlįsti
+  } else if (a.onGround || a.vy >= 0) {
+    const g = groundY(a); if (a.y + a.h > g && a.y + a.h - g <= STEPUP) a.y = g - a.h;
+  }
   return a.x - sx;
 }
 function moveY(a, dy, skip) {
+  const was = a.onGround && a.ground === TERRAIN;
   a.y += dy; a.onGround = false; a.ground = null;
   for (const r of solidsFor(a, skip)) {
     if (!ov(a, r)) continue;
     if (dy > 0) { a.y = r.y - a.h; a.onGround = true; a.ground = r; } else { a.y = r.y + r.h; }
     a.vy = 0;
+  }
+  if (dy >= 0 && !a.onGround) { // reljefas
+    const g = groundY(a), feet = a.y + a.h;
+    if ((feet >= g && feet - g < 18) || (was && g - feet < 7 && g > feet)) { a.y = g - a.h; a.vy = 0; a.onGround = true; a.ground = TERRAIN; }
   }
 }
 function carry(a, dx, dy) {
@@ -384,7 +482,7 @@ function die(type) {
   if (P.dead) return;
   P.dead = true; P.deathType = type; P.deadT = 0;
   if (type === 'water') { sfx('splash'); return; }
-  if (type === 'fall') return;
+  if (type === 'fall') { sfx('fall'); return; }
   shake = 10; sfx(type === 'trap' ? 'trap' : 'death'); if (type === 'trap') sfx('death');
   const cx = P.x + P.w / 2, cy = P.y + P.h / 2;
   for (let i = 0; i < 34; i++) parts.push({ x: cx + rnd(-5, 5), y: cy + rnd(-10, 10), vx: rnd(-210, 210), vy: rnd(-420, -60), life: rnd(1.4, 2.4), s: rnd(1.5, 4.5), c: i % 3 ? '#5a0808' : '#120202', g: 1 });
@@ -432,15 +530,20 @@ function updatePlayer(dt) {
   if (P.onGround && !wasG) { if (preVy > 350) { sfx('land'); dust(P.x + P.w / 2, P.y + P.h, 6); } P.sq = clamp(preVy / 1400, 0.1, 0.45); }
   P.sq += (0 - P.sq) * Math.min(1, dt * 12);
   P.flip = Math.max(0, P.flip - dt * 2.6);
-  if (P.onGround && Math.abs(P.vx) > 10) P.anim += dt * Math.abs(P.vx) * 0.072;
+  if (P.onGround && Math.abs(P.vx) > 10) {
+    P.anim += dt * Math.abs(P.vx) * 0.072;
+    const si = Math.floor((P.anim + 0.6) / Math.PI);
+    if (si !== P.stepI) { P.stepI = si; sfx(P.ground && !P.ground.terrain ? 'stepw' : 'step'); }
+  }
   if (pushing && P.onGround && Math.abs(P.vx) > 5) { P.dragT -= dt; if (P.dragT <= 0) { sfx('drag'); P.dragT = 0.2; } }
   if (state !== 'play') return;
 
   // pavojai
-  const x0 = Math.floor(P.x / T), x1 = Math.floor((P.x + P.w) / T), y0 = Math.floor(P.y / T), y1 = Math.floor((P.y + P.h) / T);
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    if (y < 0 || y >= ROWS || x < 0 || x >= L.w) continue;
-    if (L.g[y][x] === 2 && ov(P, { x: x * T + 3, y: y * T + 15, w: 26, h: 17 })) return die('spike');
+  const x0 = Math.floor(P.x / T), x1 = Math.floor((P.x + P.w) / T);
+  for (const sp of L.spikes) {
+    if (sp.c < x0 - 1 || sp.c > x1 + 1) continue;
+    const sy = surf(sp.x + 16);
+    if (ov(P, { x: sp.x + 3, y: sy - 16, w: 26, h: 16 })) return die('spike');
   }
   const wx = Math.floor((P.x + P.w / 2) / T), wy = Math.floor((P.y + P.h * 0.6) / T);
   if (wy >= 0 && wy < ROWS && wx >= 0 && wx < L.w && L.g[wy][wx] === 3) return die('water');
@@ -472,7 +575,7 @@ function updateEnemy(e, dt) {
   const near = !P.dead && Math.abs(dx) < (e.type === 'brute' ? 8 : 6) * T && Math.abs(dy) < 2.5 * T;
   if (near) e.dir = dx > 0 ? 1 : -1;
   let sp = e.type === 'brute' ? (near ? 55 : 30) : (near ? 105 : 42);
-  if (e.onGround && !solidAt(e.dir > 0 ? e.x + e.w + 3 : e.x - 3, e.y + e.h + 4)) { if (near) sp = 0; else e.dir = -e.dir; }
+  if (e.onGround && !solidAt(e.dir > 0 ? e.x + e.w + 3 : e.x - 3, e.y + e.h + 10)) { if (near) sp = 0; else e.dir = -e.dir; }
   const want = (e.dir * sp + e.kx) * dt;
   const moved = moveX(e, want, e);
   if (!near && Math.abs(moved) < Math.abs(want) * 0.5 && Math.abs(want) > 0.01) e.dir = -e.dir;
@@ -561,7 +664,7 @@ function update(dt) {
     exitT += dt; fade = Math.min(1, exitT / 1.7);
     if (exitT > 2.0) {
       if (li + 1 < LEVELS.length) { saved = li + 1; store('it_level', String(saved)); loadLevel(li + 1); state = 'play'; fade = 1; }
-      else { state = 'end'; endT = 0; saved = 0; store('it_level', '0'); document.getElementById('touch').style.display = 'none'; }
+      else { state = 'end'; endT = 0; saved = 0; store('it_level', '0'); showHud(false); }
     }
   } else if (!P.dead) fade = Math.max(0, fade - dt * 1.4);
 
@@ -658,39 +761,129 @@ function drawBolt() {
   ctx.stroke(); ctx.restore();
 }
 
-function drawTiles(x0, x1) {
-  const g = L.g;
-  ctx.fillStyle = '#040404'; ctx.beginPath();
-  for (let y = 0; y < ROWS; y++) {
-    let run = -1;
-    for (let x = x0; x <= x1 + 1; x++) {
-      const s = x <= x1 && x >= 0 && x < L.w && g[y][x] === 1;
-      if (s && run < 0) run = x;
-      if (!s && run >= 0) { ctx.rect(run * T, y * T, (x - run) * T + 0.6, T + 0.6); run = -1; }
-    }
+function drawTerrain(cx) {
+  const st = 4, xs = Math.floor(cx / T) * T - T * 2, xe = cx + W / scale + T * 2, bottom = ROWS * T + 260;
+  const path = new Path2D(), pits = [], roots = [], runs = [];
+  let cur = null, px = 0, py = 0, pitStart = null, lastSurf = 0;
+  for (let x = xs; x <= xe + st; x += st) {
+    const y = x <= xe ? surf(x) : NOGROUND, fin = y < NOGROUND;
+    if (fin && !cur) {
+      cur = { pts: [[x, y, 1]], x0: x };
+      if (pitStart !== null) { pits.push([pitStart, x, Math.min(lastSurf, y)]); roots.push([x, y, 1]); }
+      pitStart = null;
+    } else if (fin && cur) {
+      if (Math.abs(y - py) > 14) { cur.pts.push([x, py, 1], ['J', x, py, y], [x, y, 1]); roots.push([x, Math.min(py, y), y < py ? 1 : -1]); }
+      else cur.pts.push([x, y, 0]);
+    } else if (!fin && cur) {
+      cur.pts.push([px + st, py, 1]); cur.x1 = px + st; runs.push(cur); cur = null;
+      pitStart = px + st; lastSurf = py; roots.push([px + st, py, -1]);
+    } else if (!fin && pitStart === null) { pitStart = x; lastSurf = ROWS * T - 120; }
+    if (fin) { px = x; py = y; }
   }
-  for (let y = 0; y < ROWS; y++) for (let x = Math.max(0, x0); x <= Math.min(L.w - 1, x1); x++) {
-    if (g[y][x] !== 1 || (y > 0 && g[y - 1][x] === 1)) continue;
-    for (let k = 0; k < 4; k++) { const r = 2.5 + hh(x * 4 + k, y) * 3.5, cx = x * T + k * 8 + 4, cy = y * T + 3; ctx.moveTo(cx + r, cy); ctx.arc(cx, cy, r, 0, Math.PI, true); }
-  }
-  ctx.fill();
-  ctx.strokeStyle = '#040404'; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.beginPath();
-  for (let y = 0; y < ROWS; y++) for (let x = Math.max(0, x0); x <= Math.min(L.w - 1, x1); x++) {
-    if (g[y][x] !== 1 || (y > 0 && g[y - 1][x] === 1)) continue;
-    for (let k = 0; k < 7; k++) {
-      if (hh(x * 7 + k, y * 3 + 1) < 0.35) continue;
-      const r = hh(x * 13 + k, y), bx = x * T + k * 4.6 + r * 4, bh = 2 + Math.pow(hh(k, x * 3 + y), 2) * 14;
-      const sw = Math.sin(time * 1.4 + bx * 0.05) * 1.6;
-      ctx.moveTo(bx, y * T + 1); ctx.quadraticCurveTo(bx + sw * 0.5, y * T - bh * 0.5, bx + sw + (r - 0.5) * 3, y * T - bh);
+  if (cur) { cur.pts.push([px, py, 1]); cur.x1 = px; runs.push(cur); }
+  // daugiakampis: kairys skardis, paviršius, dešinys skardis; kampai suapvalinami
+  const jagPts = (x, y0, y1, side, out) => {
+    const n = Math.max(1, Math.floor(Math.abs(y1 - y0) / 13));
+    for (let k = 1; k < n; k++) { const t = k / n; out.push([x + (hh(x | 0, k) - 0.5) * 7 + side * Math.sin(t * Math.PI) * 3, y0 + (y1 - y0) * t]); }
+  };
+  for (const r of runs) {
+    const corners = r.pts.filter(p => p[2] === 1 && p[0] !== 'J').map(p => p[0]);
+    const poly = [[r.x0, bottom]];
+    jagPts(r.x0, bottom, r.pts[0][1], 1, poly);
+    for (const p of r.pts) {
+      if (p[0] === 'J') { jagPts(p[1], p[2], p[3], p[3] < p[2] ? -1 : 1, poly); continue; }
+      if (p[2] === 0 && corners.some(c => Math.abs(c - p[0]) < 13)) continue;
+      poly.push([p[0], p[1]]);
     }
+    jagPts(r.x1, r.pts[r.pts.length - 1][1], bottom, -1, poly);
+    poly.push([r.x1, bottom]);
+    const n = poly.length, m0 = [(poly[n - 1][0] + poly[0][0]) / 2, (poly[n - 1][1] + poly[0][1]) / 2];
+    path.moveTo(m0[0], m0[1]);
+    for (let i = 0; i < n; i++) { const p = poly[i], q = poly[(i + 1) % n]; path.arcTo(p[0], p[1], q[0], q[1], 9); }
+    path.closePath();
+  }
+  // rūkas bedugnėse
+  for (const [a, b, sy] of pits) {
+    const g = ctx.createLinearGradient(0, sy + 20, 0, sy + 240);
+    g.addColorStop(0, 'rgba(110,112,122,0)'); g.addColorStop(0.45, 'rgba(110,112,122,0.13)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(a - 30, sy + 20, b - a + 60, 220);
+  }
+  ctx.fillStyle = '#040404'; ctx.fill(path);
+  ctx.strokeStyle = '#040404'; ctx.lineJoin = 'round'; ctx.lineWidth = 2; ctx.stroke(path);
+  // kabančios šaknys ties kraštais
+  ctx.lineWidth = 1.3; ctx.lineCap = 'round'; ctx.beginPath();
+  for (const [x, y, side] of roots) for (let k = 0; k < 4; k++) {
+    const r = hh(x | 0, k + 7), len = 14 + r * 34, ox = side * (2 + k * 2), sw = Math.sin(time * 1.2 + k + x) * 2;
+    ctx.moveTo(x + ox, y + 4 + k * 3); ctx.quadraticCurveTo(x + ox + side * 4 + sw, y + len * 0.5, x + ox + side * (1 + r * 4) + sw, y + len);
   }
   ctx.stroke();
+  // žolė
+  ctx.lineWidth = 1.2; ctx.beginPath();
+  for (let x = xs; x <= xe; x += 4) {
+    const y = surf(x); if (y >= NOGROUND) continue;
+    const xi = x / 4 | 0;
+    if (hh(xi, 3) < 0.3) continue;
+    const r = hh(xi, 9), bx = x + r * 3, bh = 2 + Math.pow(hh(xi, 5), 2) * 14, sw = Math.sin(time * 1.4 + bx * 0.05) * 1.6;
+    ctx.moveTo(bx, y + 2); ctx.quadraticCurveTo(bx + sw * 0.5, y - bh * 0.5, bx + sw + (r - 0.5) * 3, y - bh);
+  }
+  ctx.stroke();
+}
+function drawBlocks(x0, x1) {
+  const g = L.g;
+  for (let y = 0; y < ROWS; y++) {
+    let run = -1;
+    for (let x = Math.max(0, x0); x <= Math.min(L.w - 1, x1) + 1; x++) {
+      const b = x <= Math.min(L.w - 1, x1) && g[y][x] === 4 && (y === 0 || g[y - 1][x] !== 4);
+      if (b && run < 0) run = x;
+      if (!b && run >= 0) {
+        let hgt = 1; while (y + hgt < ROWS && g[y + hgt][run] === 4) hgt++;
+        const bx = run * T, bw = (x - run) * T, by = y * T, bh = hgt * T;
+        ctx.fillStyle = '#040404'; ctx.beginPath(); rr(bx, by - 2, bw, bh + 2, 9); ctx.fill();
+        ctx.beginPath(); // kabančios šaknys ir žemės gabalai
+        for (let k = 0; k < bw / 8; k++) { const xx = bx + 6 + k * 8, d = 6 + hh(xx, 3) * 16; ctx.moveTo(xx - 4, by + bh - 2); ctx.quadraticCurveTo(xx, by + bh + d, xx + 4, by + bh - 2); }
+        ctx.fill();
+        ctx.strokeStyle = '#040404'; ctx.lineWidth = 1.2; ctx.beginPath();
+        for (let k = 0; k < bw / 5; k++) { const xx = bx + 3 + k * 5 + hh(k, run) * 3, bh2 = 2 + Math.pow(hh(run, k), 2) * 12, sw = Math.sin(time * 1.4 + xx * 0.05) * 1.6; ctx.moveTo(xx, by); ctx.quadraticCurveTo(xx + sw * 0.5, by - bh2 * 0.5, xx + sw, by - bh2); }
+        for (let k = 0; k < 3; k++) { const xx = bx + bw * (0.2 + k * 0.3), len = 20 + hh(k, run) * 30; ctx.moveTo(xx, by + bh + 8); ctx.quadraticCurveTo(xx + 4, by + bh + len * 0.6, xx + Math.sin(time + k) * 3, by + bh + len); }
+        ctx.stroke();
+        run = -1;
+      }
+    }
+  }
+}
+function drawSpikes(x0, x1) {
   ctx.fillStyle = '#030303'; ctx.beginPath();
-  for (let y = 0; y < ROWS; y++) for (let x = Math.max(0, x0); x <= Math.min(L.w - 1, x1); x++) {
-    if (g[y][x] !== 2) continue;
-    for (let k = 0; k < 4; k++) { const bx = x * T + k * 8, sh = 14 + hh(x, k) * 7, b = (y + 1) * T + 1; ctx.moveTo(bx, b); ctx.lineTo(bx + 4, b - sh); ctx.lineTo(bx + 8, b); }
+  for (const sp of L.spikes) {
+    if (sp.c < x0 || sp.c > x1) continue;
+    for (let k = 0; k < 4; k++) { const bx = sp.x + k * 8, b = surf(bx + 4) + 3, sh = 15 + hh(sp.c, k) * 7; ctx.moveTo(bx, b); ctx.lineTo(bx + 3.6, b - sh); ctx.lineTo(bx + 4.4, b - sh); ctx.lineTo(bx + 8, b); }
   }
   ctx.fill();
+}
+// spąstų metalo blizgesys (piešiamas virš tamsos, kad būtų matyti)
+function drawTrapGlints(x0, x1) {
+  const pulse = 0.55 + Math.sin(time * 2.4) * 0.2;
+  ctx.save(); ctx.lineCap = 'round';
+  ctx.strokeStyle = `rgba(215,200,185,${0.42 * pulse + 0.1})`; ctx.lineWidth = 0.9; ctx.shadowColor = 'rgba(255,140,90,0.6)'; ctx.shadowBlur = 4;
+  ctx.beginPath();
+  for (const sp of L.spikes) {
+    if (sp.c < x0 || sp.c > x1) continue;
+    for (let k = 0; k < 4; k++) { const bx = sp.x + k * 8, b = surf(bx + 4) + 3, sh = 15 + hh(sp.c, k) * 7; ctx.moveTo(bx + 4, b - sh); ctx.lineTo(bx + 5.6, b - sh * 0.45); }
+  }
+  for (const tr of L.traps) {
+    if (tr.shut) continue;
+    const b = tr.y + tr.h;
+    for (let k = 0; k < 6; k++) { const x = tr.x + k * 4; ctx.moveTo(x + 0.6, b - 3); ctx.lineTo(x + 2, b - 8); }
+    ctx.moveTo(tr.x - 4, b - 1.5); ctx.lineTo(tr.x + tr.w + 4, b - 1.5);
+  }
+  ctx.stroke();
+  // ryškesnė kibirkštis, slenkanti per dantis
+  ctx.fillStyle = `rgba(255,235,215,${0.75 * pulse})`;
+  for (const tr of L.traps) {
+    if (tr.shut) continue;
+    const k = Math.floor((time * 3 + tr.x) % 6), x = tr.x + k * 4 + 2, y = tr.y + tr.h - 8;
+    ctx.beginPath(); ctx.arc(x, y, 0.9, 0, 7); ctx.fill();
+  }
+  ctx.restore();
 }
 const wave = wx => Math.sin(wx * 0.045 + lt * 1.8) * 2 + Math.sin(wx * 0.11 - lt * 1.1);
 function drawWater(x0, x1) {
@@ -958,6 +1151,8 @@ function collectLights() {
   for (const s of shots) out.push({ x: IX(s), y: IY(s), r: 130 * fl, a: 0.95, c: [255, 120, 30], ca: 0.3 });
   for (const f of flashes) out.push({ x: f.x, y: f.y, r: f.r, a: f.life / f.max, c: [255, 110, 30], ca: 0.35 * f.life / f.max });
   if (L.exit) { const e = L.exit; out.push({ x: e.x + e.w / 2, y: e.y + e.h - 20, r: 300, a: 0.95, c: [220, 230, 255], ca: 0.12 }); }
+  for (const tr of L.traps) out.push({ x: tr.x + tr.w / 2, y: tr.y, r: 46, a: 0.4, c: [255, 150, 90], ca: 0.07 });
+  for (let i = 0; i < L.spikes.length; i++) { const sp = L.spikes[i]; if (i && L.spikes[i - 1].c === sp.c - 1) continue; out.push({ x: sp.x + 16, y: surf(sp.x + 16) - 8, r: 52, a: 0.35, c: [255, 150, 90], ca: 0.06 }); }
   for (const e of L.enemies) out.push({ x: IX(e) + e.w / 2, y: IY(e) + 8, r: 38, a: 0.35, c: e.type === 'wraith' ? [150, 170, 255] : [255, 30, 20], ca: 0.12 });
   return out;
 }
@@ -1032,7 +1227,7 @@ function render(alpha) {
   const x0 = Math.floor(cx / T) - 2, x1 = Math.ceil((cx + W / scale) / T) + 2;
   drawExit();
   drawHazardsBehind(cy);
-  drawTiles(x0, x1);
+  drawTerrain(cx); drawBlocks(x0, x1); drawSpikes(x0, x1);
   drawPlats(cy); drawBoxes(); drawTraps();
   for (const e of L.enemies) drawEnemy(e);
   drawDevil(); drawParts(false);
@@ -1046,6 +1241,7 @@ function render(alpha) {
   drawLighting(cx, cy);
   // švytintys dalykai — virš tamsos
   ctx.setTransform(s, 0, 0, s, (-cx + shx) * s, (-cy + shy) * s);
+  drawTrapGlints(x0, x1);
   for (const e of L.enemies) drawEnemyGlow(e);
   drawShadowEyes();
   drawDevilGlow();
@@ -1055,7 +1251,7 @@ function render(alpha) {
   ctx.fillStyle = vign; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.globalAlpha = 0.08; ctx.translate(-Math.random() * 160, -Math.random() * 160); ctx.fillStyle = grainPat; ctx.fillRect(0, 0, W + 160, H + 160); ctx.restore();
   const m = Math.min(W, H);
-  if (state === 'play' && titleT < 5) {
+  if (state === 'play' && titleT < 5 && !paused) {
     const a = titleT < 1.2 ? (titleT - 0.4) / 0.8 : titleT > 3.8 ? (5 - titleT) / 1.2 : 1;
     text(ROMAN[li], m * 0.07, H * 0.34, a, m * 0.02, '#d9cfc4', 'rgba(255,60,20,0.5)');
     text(L.name, m * 0.05, H * 0.34 + m * 0.09, a * 0.85, m * 0.006, '#c9bfb4', 'rgba(255,60,20,0.4)');
@@ -1080,7 +1276,6 @@ function render(alpha) {
     text('Pabaiga', m * 0.09, H * 0.55, endT - 1.8, m * 0.02, '#b81818', 'rgba(255,50,10,0.8)');
     text('ačiū, kad žaidei', m * 0.035, H * 0.68, (endT - 3) * 0.6, 2);
   }
-  if (paused && state === 'play') { ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H); text('pauzė', m * 0.07, H * 0.45, 0.9, 6); }
   if (isTouch && H > W && state === 'play') text('pasuk telefoną gulsčiai', m * 0.045, 40, 0.5, 1);
   if (AC && droneF) droneF.frequency.setTargetAtTime(140 + heartLvl * 260, AC.currentTime, 0.5);
 }
@@ -1098,30 +1293,50 @@ addEventListener('keydown', e => {
   if (k === 'KeyM') { toggleMute(); return; }
   if (anyKey(k)) return;
   if (['ArrowUp', 'Space', 'KeyW', 'KeyZ'].includes(k) && !e.repeat) jumpQ = true;
-  if ((k === 'KeyP' || k === 'Escape') && state === 'play') paused = !paused;
+  if ((k === 'KeyP' || k === 'Escape') && state === 'play') setPause(!paused);
   if (k === 'KeyR' && state === 'play' && !P.dead && !paused) die('fall');
   keys[k] = true;
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; touch.l = touch.r = touch.j = touch.f = false; });
-document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') paused = true; });
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') setPause(true); });
 cv.addEventListener('pointerdown', e => {
   if (state === 'title' && newGameRect) {
     const r = newGameRect;
     if (e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h) { initAudio(); startGame(true); return; }
   }
-  if (paused) { paused = false; return; }
+  if (paused) return;
   anyKey();
 });
 function bindBtn(id, key) {
   const el = document.getElementById(id);
-  const on = e => { e.preventDefault(); if (paused) paused = false; touch[key] = true; el.classList.add('on'); if (key === 'j') jumpQ = true; initAudio(); };
+  const on = e => { e.preventDefault(); if (paused) return; touch[key] = true; el.classList.add('on'); if (key === 'j') jumpQ = true; initAudio(); };
   const off = e => { e.preventDefault(); touch[key] = false; el.classList.remove('on'); };
   el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off);
   el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
   el.addEventListener('contextmenu', e => e.preventDefault());
 }
 bindBtn('bl', 'l'); bindBtn('br', 'r'); bindBtn('bj', 'j'); bindBtn('bf', 'f');
+// pauzė ir meniu
+const menu = document.getElementById('menu'), pb = document.getElementById('pb');
+function showHud(v) { document.getElementById('touch').style.display = v && isTouch ? 'block' : 'none'; pb.style.display = v ? 'flex' : 'none'; }
+function setPause(v) {
+  if (state !== 'play' && v) return;
+  paused = v; menu.style.display = v ? 'flex' : 'none'; pb.style.display = v || state !== 'play' ? 'none' : 'flex';
+  document.getElementById('mMute').textContent = 'garsas: ' + (muted ? 'išjungtas' : 'įjungtas');
+  for (const k in keys) keys[k] = false; touch.l = touch.r = touch.j = touch.f = false;
+  document.querySelectorAll('.btn.on').forEach(b => b.classList.remove('on'));
+  if (AC) { if (v) AC.suspend(); else AC.resume(); }
+}
+pb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); initAudio(); setPause(true); });
+menu.addEventListener('pointerdown', e => {
+  const b = e.target.closest('button'); if (!b) return; e.preventDefault();
+  const a = b.dataset.a;
+  if (a === 'resume') setPause(false);
+  else if (a === 'mute') { toggleMute(); document.getElementById('mMute').textContent = 'garsas: ' + (muted ? 'išjungtas' : 'įjungtas'); }
+  else if (a === 'cp') { setPause(false); if (!P.dead) die('fall'); }
+  else if (a === 'home') { setPause(false); saved = li; store('it_level', String(li)); state = 'title'; showHud(false); loadLevel(0); fade = 0; }
+});
 
 /* ---------- ciklas ---------- */
 addEventListener('resize', resize);

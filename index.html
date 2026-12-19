@@ -24,6 +24,7 @@
   #br{left:calc(108px + env(safe-area-inset-left))}
   #bf{right:calc(122px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom))}
   #bj{right:calc(22px + env(safe-area-inset-right));width:88px;height:88px}
+  #bg{right:calc(84px + env(safe-area-inset-right));bottom:calc(124px + env(safe-area-inset-bottom));width:62px;height:62px}
   #pb{position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));width:46px;height:46px;bottom:auto;display:none}
   #menu{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
         background:radial-gradient(ellipse at center,rgba(18,3,2,.78),rgba(0,0,0,.94));font-family:Georgia,"Times New Roman",serif}
@@ -39,6 +40,7 @@
   <div class="btn" id="bl"><svg viewBox="0 0 48 48"><path d="M30 10 Q20 18 15 24 Q20 30 30 38"/><path d="M36 17 Q30 21 27 24 Q30 27 36 31" opacity=".5"/></svg></div>
   <div class="btn" id="br"><svg viewBox="0 0 48 48"><path d="M18 10 Q28 18 33 24 Q28 30 18 38"/><path d="M12 17 Q18 21 21 24 Q18 27 12 31" opacity=".5"/></svg></div>
   <div class="btn" id="bf"><svg viewBox="0 0 48 48"><path d="M24 7 C27 15 34 18 34 28 C34 35 29 40 24 40 C19 40 14 35 14 29 C14 23 18 21 19 15 C21 19 22 21 24 23 C25 18 25 13 24 7 Z"/><path d="M24 40 C21 40 19.5 37 20.5 34 C21.5 31 24 30 24 27 C26.5 30 28 32 27.5 35 C27 38 26 40 24 40 Z" opacity=".6"/></svg></div>
+  <div class="btn" id="bg"><svg viewBox="0 0 48 48"><path d="M16 30 L16 17 Q16 14 18.5 14 Q21 14 21 17 L21 26"/><path d="M21 24 L21 13 Q21 10 23.5 10 Q26 10 26 13 L26 25"/><path d="M26 24 L26 15 Q26 12 28.5 12 Q31 12 31 15 L31 27"/><path d="M31 25 L31 20 Q31 17.5 33.2 17.5 Q35.5 17.5 35.5 20 L35.5 30 Q35.5 39 26 39 Q19 39 16 33 L12 26 Q11 24 13 23 Q15 22.5 16 24.5"/></svg></div>
   <div class="btn" id="bj"><svg viewBox="0 0 48 48"><path d="M12 29 Q19 21 24 15 Q29 21 36 29"/><path d="M16 37 Q21 32 24 28 Q27 32 32 37" opacity=".5"/></svg></div>
 </div>
 <div class="btn" id="pb"><svg viewBox="0 0 48 48"><path d="M18 14 L18 34"/><path d="M30 14 L30 34"/></svg></div>
@@ -76,7 +78,7 @@ const IY = e => e.py === undefined ? e.y : e.py + (e.y - e.py) * RA;
 
 /* ---------- lygių statybos įrankiai ---------- */
 // plytelės: 0 tuščia, 1 žemė (reljefas), 2 spygliai, 3 vanduo, 4 kabantis blokas
-function base(w) { return { w, g: Array.from({ length: ROWS }, () => new Uint8Array(w)), boxes: [], plats: [], saws: [], pends: [], traps: [], enemies: [], hills: [], cps: [], start: null, exit: null, chase: false, ch: null, seed: 1, dark: 0.5, name: '' }; }
+function base(w) { return { w, g: Array.from({ length: ROWS }, () => new Uint8Array(w)), boxes: [], plats: [], saws: [], pends: [], traps: [], enemies: [], hills: [], gates: [], levers: [], plates: [], webs: [], bridges: [], hints: [], lock: {}, cps: [], start: null, exit: null, chase: false, ch: null, seed: 1, dark: 0.5, name: '' }; }
 const G = (L, a, b, top) => { for (let x = a; x <= b; x++) for (let y = top; y < ROWS; y++) L.g[y][x] = 1; };
 const BL = (L, a, top, b, bot) => { for (let x = a; x <= b; x++) for (let y = top; y <= bot; y++) L.g[y][x] = 4; };
 const HILL = (L, a, b, h) => L.hills.push({ x0: a * T, x1: (b + 1) * T, h: h * T });
@@ -89,6 +91,12 @@ const PEND = (L, tx, ty, len, ph = 0, amp = 1.0, sp = 1.8) => L.pends.push({ ax:
 const MP = (L, a, b, row, w = 3, sp = 0.5) => L.plats.push({ kind: 'm', x0: a * T, x1: b * T, y0: row * T, y1: row * T, x: a * T, y: row * T, w: w * T, h: 14, sp });
 const VP = (L, tx, r0, r1, w = 3, sp = 0.8) => L.plats.push({ kind: 'm', x0: tx * T, x1: tx * T, y0: r0 * T, y1: r1 * T, x: tx * T, y: r0 * T, w: w * T, h: 14, sp });
 const FP = (L, tx, row, w = 2) => L.plats.push({ kind: 'f', x: tx * T, y: row * T, w: w * T, h: 14, state: 0, t: 0, vy: 0, active: true });
+const GATE = (L, id, col, n) => L.gates.push({ id, col, x: col * T + 7, w: 18, h: n * T, open: 0, target: 0, baseY: 0, y: 0, snd: 0, gate: true });
+const LEVER = (L, col, o = {}) => L.levers.push({ col, x: col * T + 16, y: 0, row: o.row, on: false, gates: o.gates || [], grp: o.grp, t: 0 });
+const PLATE = (L, col, gate, flat) => L.plates.push({ col, x: col * T, y: 0, gate, flat: !!flat, pressed: false, down: 0 });
+const WEB = (L, col, n) => L.webs.push({ col, x: col * T + 5, w: T - 10, h: n * T, y: 0, burn: 0, gone: false });
+const BRIDGE = (L, edgeCol, len, stakeCol) => L.bridges.push({ edgeCol, len: len * T, stakeCol, ang: -Math.PI / 2, av: 0, state: 0, rect: null });
+const HINT = (L, col, kb, tc) => L.hints.push({ col, kb, tc: tc || kb, y: 0 });
 const CP = (L, tx, top) => L.cps.push({ x: tx * T + 9, y: top * T - 28 });
 const START = (L, tx, top) => { L.start = { x: tx * T + 9, y: top * T - 28 }; };
 const EXIT = (L, tx, top) => { L.exit = { x: tx * T, y: top * T - 4 * T, w: T * 1.5, h: 4 * T }; };
@@ -100,64 +108,71 @@ const EN = (L, type, tx, row) => {
 };
 
 /* ---------- 5 lygiai ---------- */
-function lv1() { // Miškas — šuoliai, dvigubas šuolis, liepsna
+function lv1() { // Miškas — šuoliai, dvigubas šuolis, liepsna, voratinklis, plokštė
   const L = base(150); L.name = 'Miškas'; L.seed = 11; L.dark = 0.5;
-  G(L, 0, 30, 14); START(L, 3, 14); EN(L, 'crawler', 22, 14); HILL(L, 6, 15, 0.8);
+  G(L, 0, 30, 14); START(L, 3, 14); HILL(L, 6, 15, 0.8); EN(L, 'crawler', 23, 14);
+  HINT(L, 17, 'X  —  liepsna', '🔥  —  liepsna');
   G(L, 31, 40, 13);
-  G(L, 45, 62, 13); SP(L, 52, 53, 13); CP(L, 57, 13);
-  G(L, 63, 72, 10);
+  G(L, 45, 62, 13); HINT(L, 46, 'sudegink voratinklį'); WEB(L, 49, 6); SP(L, 53, 54, 13); CP(L, 57, 13);
+  HINT(L, 60, 'šok du kartus'); G(L, 63, 72, 10);
   G(L, 77, 92, 11); EN(L, 'wraith', 88, 7); HILL(L, 79, 86, 0.9);
   BL(L, 96, 10, 98, 10); BL(L, 102, 8, 104, 8);
   G(L, 109, 128, 11); CP(L, 111, 11); SP(L, 116, 117, 11); EN(L, 'crawler', 122, 11); TRAP(L, 126, 11);
-  G(L, 129, 149, 12); HILL(L, 130, 137, 1.0); EXIT(L, 141, 12);
+  G(L, 129, 149, 12); HINT(L, 130, 'stumk dėžę ant plokštės'); BOX(L, 132, 12); PLATE(L, 136, 'a'); GATE(L, 'a', 139, 6); EXIT(L, 145, 12);
   return L;
 }
-function lv2() { // Senoji lentpjūvė — dėžės
-  const L = base(145); L.name = 'Senoji lentpjūvė'; L.seed = 23; L.dark = 0.58;
-  G(L, 0, 25, 14); START(L, 3, 14); BOX(L, 12, 14); EN(L, 'crawler', 20, 14); HILL(L, 1, 8, 0.6);
+function lv2() { // Senoji lentpjūvė — dėžės, svirtis, traukimas, virvės tiltas
+  const L = base(150); L.name = 'Senoji lentpjūvė'; L.seed = 23; L.dark = 0.58;
+  G(L, 0, 25, 14); START(L, 3, 14); HILL(L, 1, 8, 0.6); BOX(L, 12, 14); EN(L, 'crawler', 20, 14);
+  HINT(L, 10, 'stumk dėžę prie sienos');
   G(L, 26, 40, 8);
-  G(L, 41, 70, 14); SP(L, 41, 44, 14); CP(L, 47, 14);
-  G(L, 48, 54, 12); BOX(L, 51, 12); EN(L, 'brute', 62, 14);
-  G(L, 66, 80, 8); TRAP(L, 74, 8);
-  G(L, 81, 110, 13); HILL(L, 82, 87, 0.6); EN(L, 'wraith', 92, 8); SP(L, 88, 89, 13); CP(L, 95, 13); BOX(L, 101, 13);
-  G(L, 111, 144, 7); HILL(L, 113, 128, 1.2); EXIT(L, 134, 7);
+  G(L, 41, 72, 14); SP(L, 41, 44, 14); CP(L, 47, 14);
+  HINT(L, 49, 'E  —  svirtis', '✋  —  svirtis'); LEVER(L, 50, { gates: ['a'] }); GATE(L, 'a', 53, 6);
+  HINT(L, 57, 'laikyk E ir trauk', 'laikyk ✋ ir trauk'); PLATE(L, 58, 'b', true); BOX(L, 63, 14); GATE(L, 'b', 64, 6);
+  BOX(L, 67, 14); EN(L, 'brute', 71, 14);
+  G(L, 73, 80, 8); TRAP(L, 77, 8);
+  G(L, 81, 98, 13); HILL(L, 82, 87, 0.6); EN(L, 'wraith', 92, 8); SP(L, 88, 89, 13); CP(L, 93, 13);
+  HINT(L, 95, 'sudegink virvę'); BRIDGE(L, 99, 7.3, 96);
+  G(L, 106, 117, 13); BOX(L, 111, 13);
+  G(L, 118, 149, 7); HILL(L, 121, 130, 1.0); EXIT(L, 140, 7);
   return L;
 }
-function lv3() { // Geležiniai dantys — pjūklai ir krentančios lentos
-  const L = base(151); L.name = 'Geležiniai dantys'; L.seed = 37; L.dark = 0.66;
+function lv3() { // Geležiniai dantys — pjūklai, svirtis švytuoklėms, plokštė
+  const L = base(152); L.name = 'Geležiniai dantys'; L.seed = 37; L.dark = 0.66;
   G(L, 0, 20, 14); START(L, 3, 14); HILL(L, 4, 10, 0.7);
   SAW(L, 14, 11, { ay: 56, sp: 2.2 });
   FP(L, 23, 13); FP(L, 28, 13); FP(L, 33, 13);
   G(L, 39, 58, 14); CP(L, 41, 14);
-  PEND(L, 48, 7, 205, 0); PEND(L, 54, 7, 205, Math.PI);
-  G(L, 59, 74, 12); SAW(L, 65, 12); SAW(L, 70, 12, { ax: 40, sp: 1.6 }); EN(L, 'wraith', 68, 7);
+  BL(L, 38, 9, 40, 9); LEVER(L, 39, { row: 9, grp: 'p' });
+  PEND(L, 48, 7, 205, 0); PEND(L, 54, 7, 205, Math.PI); L.pends.forEach(p => p.grp = 'p');
+  G(L, 59, 74, 12); WEB(L, 62, 6); SAW(L, 66, 12); SAW(L, 71, 12, { ax: 40, sp: 1.6 }); EN(L, 'wraith', 69, 7);
   MP(L, 76, 89, 12);
   G(L, 94, 112, 12); CP(L, 96, 12); HILL(L, 98, 105, 0.8); EN(L, 'crawler', 104, 12);
   FP(L, 115, 12); FP(L, 120, 12); FP(L, 125, 12); SAW(L, 122, 8, { ay: 40, sp: 2.5 });
-  G(L, 129, 150, 12); HILL(L, 131, 137, 0.9); EN(L, 'brute', 138, 12); EXIT(L, 145, 12);
+  G(L, 129, 151, 12); HILL(L, 129, 132, 0.6); BOX(L, 134, 12); PLATE(L, 138, 'g'); GATE(L, 'g', 141, 6); EN(L, 'brute', 145, 12); EXIT(L, 148, 12);
   return L;
 }
-function lv4() { // Juodas vanduo
+function lv4() { // Juodas vanduo — svirtis ant salelės
   const L = base(146); L.name = 'Juodas vanduo'; L.seed = 53; L.dark = 0.72;
   G(L, 0, 18, 13); START(L, 3, 13); HILL(L, 5, 12, 0.8);
   WA(L, 19, 23, 14); G(L, 24, 25, 12); WA(L, 26, 29, 14);
-  G(L, 30, 45, 12); CP(L, 33, 12); HILL(L, 35, 40, 0.7); EN(L, 'crawler', 40, 12);
+  G(L, 30, 45, 12); CP(L, 33, 12); HILL(L, 35, 39, 0.7); EN(L, 'crawler', 40, 12); WEB(L, 44, 6);
   WA(L, 46, 74, 14); MP(L, 47, 70, 12, 3, 0.45); EN(L, 'wraith', 60, 7);
   G(L, 75, 90, 12); CP(L, 78, 12); EN(L, 'brute', 87, 12);
-  WA(L, 91, 109, 14); VP(L, 93, 13, 7); BL(L, 98, 7, 104, 7); TRAP(L, 101, 7); VP(L, 106, 7, 13);
-  G(L, 110, 145, 12); CP(L, 112, 12); HILL(L, 114, 122, 1.0); EN(L, 'wraith', 122, 8); EN(L, 'wraith', 131, 7); EXIT(L, 138, 12);
+  WA(L, 91, 109, 14); VP(L, 93, 13, 7); BL(L, 98, 7, 104, 7); TRAP(L, 100, 7); LEVER(L, 103, { row: 7, gates: ['a'] }); VP(L, 106, 7, 13);
+  G(L, 110, 145, 12); CP(L, 112, 12); HILL(L, 114, 122, 1.0); EN(L, 'wraith', 122, 8); GATE(L, 'a', 128, 6); EN(L, 'wraith', 133, 7); EXIT(L, 139, 12);
   return L;
 }
-function lv5() { // Šešėlis — gaudynės
+function lv5() { // Šešėlis — gaudynės, voratinklis ir tiltas bėgant
   const L = base(181); L.name = 'Šešėlis'; L.seed = 71; L.dark = 0.8; L.chase = true;
   G(L, 0, 19, 13); START(L, 6, 13);
   G(L, 25, 39, 13); HILL(L, 26, 30, 0.6); SP(L, 32, 33, 13); EN(L, 'crawler', 37, 13);
   G(L, 40, 52, 10); CP(L, 42, 10);
-  G(L, 57, 72, 12); HILL(L, 58, 64, 0.8); EN(L, 'wraith', 66, 8);
+  G(L, 57, 72, 12); HILL(L, 58, 63, 0.8); EN(L, 'wraith', 66, 8); WEB(L, 69, 6);
   FP(L, 75, 12); FP(L, 80, 12); FP(L, 85, 12);
   G(L, 90, 105, 12); CP(L, 92, 12); SAW(L, 97, 12); TRAP(L, 102, 12);
-  G(L, 106, 120, 9);
-  G(L, 126, 142, 11); CP(L, 128, 11); SP(L, 133, 134, 11); EN(L, 'crawler', 139, 11);
+  G(L, 106, 119, 9); BRIDGE(L, 120, 7.4, 116);
+  G(L, 127, 142, 11); CP(L, 128, 11); SP(L, 133, 134, 11); EN(L, 'crawler', 139, 11);
   G(L, 147, 180, 12); HILL(L, 149, 160, 1.1); EXIT(L, 168, 12);
   return L;
 }
@@ -196,6 +211,13 @@ function finalize(Lv) {
     y += (Math.sin(x * 0.021 + Lv.seed) * 2.4 + Math.sin(x * 0.057 + Lv.seed * 2) * 1.2) * fadeE;
     hf[i] = y;
   }
+  // slėgio plokštės įduba (dėžė įkrenta ir lieka lygiai su žeme)
+  for (const pl of Lv.plates) {
+    const sy = hf[(pl.x + 16) / HR | 0];
+    if (pl.flat) { for (let x = pl.x - 4; x < pl.x + T + 4; x += HR) hf[x / HR | 0] = sy; pl.y = sy; continue; }
+    for (let x = pl.x; x < pl.x + T; x += HR) hf[x / HR | 0] = sy + 31;
+    pl.y = sy + 31;
+  }
   Lv.hf = hf;
   // daiktai ant paviršiaus
   Lv.spikes = [];
@@ -205,6 +227,13 @@ function finalize(Lv) {
   for (const e of Lv.enemies) if (e.type !== 'wraith') { const g = groundOf(Lv, e); if (g < NOGROUND) e.y = g - e.h; }
   for (const p of [Lv.start, ...Lv.cps]) { const g = groundOf(Lv, { x: p.x, w: 14 }); if (g < NOGROUND) p.y = g - 28; }
   if (Lv.exit) { const e = Lv.exit; e.y = surfOf(Lv, e.x + e.w / 2) - e.h + 6; }
+  for (const g of Lv.gates) { g.baseY = surfOf(Lv, g.x + g.w / 2) + 4; g.y = g.baseY - g.h; }
+  for (const lv of Lv.levers) lv.y = lv.row !== undefined ? lv.row * T : surfOf(Lv, lv.x);
+  for (const wb of Lv.webs) wb.y = surfOf(Lv, wb.x + wb.w / 2) - wb.h + 3;
+  for (const b of Lv.bridges) { b.px = b.edgeCol * T; b.py = surfOf(Lv, b.px - 3); b.sx = b.stakeCol * T + 16; b.sy = surfOf(Lv, b.sx); }
+  for (const h of Lv.hints) h.y = surfOf(Lv, h.col * T + 16) - 62;
+  for (const p of Lv.pends) p.lk = 0;
+  for (const sw of Lv.saws) sw.lk = 0;
   return Lv;
 }
 const build = i => finalize(LEVELS[i]());
@@ -322,6 +351,13 @@ function sfx(k) {
   else if (k === 'fall') { const f = noise(1.0, 'bandpass', 1400, 0.22, sfxG, 1.5); f.frequency.exponentialRampToValueAtTime(220, AC.currentTime + 0.9); noise(0.4, 'lowpass', 180, 0.4, sfxG, 1, 0.75); sting(0.3); }
   else if (k === 'trap') { tone(1200, 300, 0.07, 0.25, 'square'); noise(0.3, 'lowpass', 3000, 0.35); }
   else if (k === 'creakp') tone(180, 120, 0.4, 0.06, 'sawtooth');
+  else if (k === 'lever') { tone(320, 170, 0.12, 0.12, 'square'); noise(0.05, 'bandpass', 2400, 0.15, sfxG, 4); noise(0.2, 'lowpass', 500, 0.2, sfxG, 1, 0.08); }
+  else if (k === 'chain') { noise(0.05, 'bandpass', rnd(2600, 3400), 0.08, sfxG, 7); tone(rnd(700, 900), 600, 0.04, 0.02, 'triangle'); }
+  else if (k === 'clunk') { tone(95, 45, 0.3, 0.3); noise(0.25, 'lowpass', 600, 0.3); }
+  else if (k === 'click') { noise(0.04, 'bandpass', 1800, 0.18, sfxG, 4); tone(220, 160, 0.08, 0.1, 'square'); }
+  else if (k === 'snap') { noise(0.1, 'bandpass', 3200, 0.25, sfxG, 3); tone(600, 180, 0.15, 0.08, 'triangle'); creak(); }
+  else if (k === 'thud') { tone(75, 32, 0.5, 0.45); noise(0.5, 'lowpass', 320, 0.45); }
+  else if (k === 'burn') { const f = noise(0.9, 'bandpass', 1200, 0.22, sfxG, 0.8); for (let i = 0; i < 8; i++) noise(0.03, 'highpass', 3000, 0.08, sfxG, 1, i * 0.1 + Math.random() * 0.05); }
   else if (k === 'exit') { tone(110, 110.5, 3, 0.07, 'sine', musicG); tone(164.8, 165, 3, 0.05, 'sine', musicG, 0.4); tone(233, 233, 2.6, 0.03, 'sine', musicG, 0.8); }
 }
 // liūdnas disonansinis „žūties“ akordas
@@ -337,7 +373,7 @@ let state = 'title', li = 0, cpi = -1, L = null, P = null, cam = { x: 0, y: 0, p
 let fade = 1, titleT = 0, exitT = 0, endT = 0, shake = 0, paused = false, flash = 0, boltT = 12, bolt = null;
 let parts = [], shots = [], flashes = [], layers = [], fgItems = [], motes = [], killed = new Set();
 let saved = parseInt(store('it_level') || '0', 10) || 0;
-const keys = {}, touch = { l: false, r: false, j: false, f: false }; let jumpQ = false;
+const keys = {}, touch = { l: false, r: false, j: false, f: false, g: false }; let jumpQ = false, actQ = false;
 
 function genLayers(seed) {
   const R = rng(seed);
@@ -372,7 +408,7 @@ function loadLevel(i) {
 function spawnPlayer() {
   const s = cpi >= 0 ? L.cps[cpi] : L.start;
   P = { x: s.x, y: s.y, px: s.x, py: s.y, w: 14, h: 28, vx: 0, vy: 0, onGround: false, ground: null, face: 1, anim: 0, coyote: 0, jumpBuf: 0, air: 1,
-    dead: false, deadT: 0, deathType: '', pushT: 0, dragT: 0, fireCd: 0, fireT: 0, sq: 0, flip: 0, jumpT: 1 };
+    dead: false, deadT: 0, deathType: '', pushT: 0, dragT: 0, fireCd: 0, fireT: 0, sq: 0, flip: 0, jumpT: 1, grab: null, gside: 0 };
 }
 function respawn() {
   const keep = cpi; L = build(li); cpi = keep;
@@ -397,6 +433,9 @@ function solidsFor(a, skip) {
   }
   for (const b of L.boxes) if (b !== skip && !b.dead) out.push(b);
   for (const p of L.plats) if (p !== skip && p.active !== false) out.push(p);
+  for (const g of L.gates) out.push(g);
+  for (const wb of L.webs) if (!wb.gone) out.push(wb);
+  for (const b of L.bridges) if (b.rect) out.push(b.rect);
   return out;
 }
 function solidAt(x, y) {
@@ -407,6 +446,9 @@ function solidAt(x, y) {
   const pt = { x, y, w: 0.1, h: 0.1 };
   for (const b of L.boxes) if (!b.dead && ov(pt, b)) return true;
   for (const p of L.plats) if (p.active !== false && ov(pt, p)) return true;
+  for (const g of L.gates) if (ov(pt, g)) return true;
+  for (const wb of L.webs) if (!wb.gone && ov(pt, wb)) return true;
+  for (const b of L.bridges) if (b.rect && ov(pt, b.rect)) return true;
   return false;
 }
 function moveX(a, dx, skip) {
@@ -495,6 +537,7 @@ function embers(x, y, n, sp = 120, up = 60) { for (let i = 0; i < n; i++) parts.
 const left = () => keys.ArrowLeft || keys.KeyA || touch.l;
 const right = () => keys.ArrowRight || keys.KeyD || touch.r;
 const jumpHeld = () => keys.ArrowUp || keys.Space || keys.KeyW || keys.KeyZ || touch.j;
+const actHeld = () => keys.KeyE || keys.ShiftLeft || keys.ShiftRight || keys.KeyS || keys.ArrowDown || touch.g;
 const fireHeld = () => keys.KeyX || keys.KeyF || keys.KeyJ || keys.KeyK || keys.ControlLeft || keys.ControlRight || touch.f;
 
 function shoot() {
@@ -507,11 +550,25 @@ function updatePlayer(dt) {
   const ctl = state === 'play';
   const ax = ctl ? (right() ? 1 : 0) - (left() ? 1 : 0) : (state === 'exiting' ? 1 : 0);
   P.pushT -= dt; P.fireCd -= dt; P.fireT -= dt;
-  const pushing = P.pushT > 0;
-  const target = ax * (state === 'exiting' ? 70 : pushing ? PUSH : RUN);
+  // veiksmas: svirtis arba dėžės griebimas
+  if (ctl && actQ) {
+    const lv = L.levers.find(l => Math.abs(P.x + P.w / 2 - l.x) < 36 && Math.abs(P.y + P.h - l.y) < 30);
+    if (lv) toggleLever(lv);
+  }
+  actQ = false;
+  const act = ctl && actHeld();
+  if (act && P.onGround && !P.grab) for (const b of L.boxes) {
+    if (b.dead || !(b.y < P.y + P.h - 4 && b.y + b.h > P.y + 6)) continue;
+    if (Math.abs(P.x + P.w - b.x) < 4) { P.grab = b; P.gside = 1; break; }
+    if (Math.abs(P.x - (b.x + b.w)) < 4) { P.grab = b; P.gside = -1; break; }
+  }
+  if (P.grab && (!act || !P.onGround || P.grab.dead || !P.grab.onGround)) P.grab = null;
+  const pushing = P.pushT > 0 || !!P.grab;
+  const target = ax * (state === 'exiting' ? 70 : P.grab ? PUSH * 0.85 : pushing ? PUSH : RUN);
   const acc = P.onGround ? (ax ? 1500 : 2100) : 1100;
   if (P.vx < target) P.vx = Math.min(target, P.vx + acc * dt); else if (P.vx > target) P.vx = Math.max(target, P.vx - acc * dt);
   if (ax) P.face = ax;
+  if (P.grab) P.face = P.gside;
   // šuolis ir dvigubas šuolis
   if (P.onGround) { P.coyote = 0.1; P.air = 1; } else P.coyote -= dt;
   if (ctl && jumpQ) {
@@ -522,12 +579,16 @@ function updatePlayer(dt) {
   jumpQ = false;
   P.jumpBuf -= dt;
   if (P.jumpBuf > 0 && P.coyote > 0) groundJump();
-  P.jumpT += dt;
-  if (P.vy < 0 && !jumpHeld() && P.jumpT > 0.13) P.vy += GRAV * 1.25 * dt;
   P.vy = Math.min(P.vy + GRAV * dt, 900);
   if (ctl && fireHeld() && P.fireCd <= 0) shoot();
-  const wasG = P.onGround, preVy = P.vy;
+  const wasG = P.onGround, preVy = P.vy, gx = P.x;
   moveX(P, P.vx * dt, null);
+  if (P.grab) { // traukimas
+    const moved = P.x - gx;
+    if (moved && Math.sign(moved) === -P.gside) { moveX(P.grab, moved, P.grab); P.pushT = 0.12; }
+    const gap = P.gside > 0 ? P.grab.x - (P.x + P.w) : P.x - (P.grab.x + P.grab.w);
+    if (gap > 6) P.grab = null;
+  }
   moveY(P, P.vy * dt, null);
   if (P.onGround && !wasG) { if (preVy > 350) { sfx('land'); dust(P.x + P.w / 2, P.y + P.h, 6); } P.sq = clamp(preVy / 1400, 0.1, 0.45); }
   P.sq += (0 - P.sq) * Math.min(1, dt * 12);
@@ -560,6 +621,55 @@ function updatePlayer(dt) {
   if (L.exit && ov(P, L.exit)) { state = 'exiting'; exitT = 0; sfx('exit'); }
 }
 function groundJump() { P.jumpT = 0; P.vy = -JUMP; P.jumpBuf = 0; P.coyote = 0; P.onGround = false; P.ground = null; P.sq = -0.25; sfx('jump'); }
+
+/* ---------- pasaulio mechanizmai ---------- */
+function gateById(id) { return L.gates.find(g => g.id === id); }
+function toggleLever(lv) {
+  lv.on = !lv.on; sfx('lever');
+  for (const id of lv.gates) { const g = gateById(id); if (g) g.target = lv.on ? 1 : 0; }
+  if (lv.grp) L.lock[lv.grp] = lv.on;
+}
+function updateWorld(dt) {
+  for (const lv of L.levers) lv.t += ((lv.on ? 1 : 0) - lv.t) * Math.min(1, dt * 10);
+  for (const pl of L.plates) {
+    const r = pl.flat ? { x: pl.x + 3, y: pl.y - 4, w: 26, h: 6 } : { x: pl.x + 3, y: pl.y - 7, w: 26, h: 9 };
+    const pr = (!P.dead && ov(P, r)) || L.boxes.some(b => !b.dead && ov(b, r)) || L.enemies.some(e => e.type !== 'wraith' && ov(e, r));
+    if (pr !== pl.pressed) { pl.pressed = pr; sfx('click'); }
+    pl.down += ((pr ? 1 : 0) - pl.down) * Math.min(1, dt * 14);
+    const g = gateById(pl.gate); if (g) g.target = pr ? 1 : 0;
+  }
+  for (const g of L.gates) {
+    if (g.open === g.target) continue;
+    const sp = g.target > g.open ? 1.1 : 1.6;
+    let n = g.open + Math.sign(g.target - g.open) * Math.min(Math.abs(g.target - g.open), sp * dt);
+    if (n < g.open) { // nespaudžiam po vartais
+      const test = { x: g.x, y: g.baseY - g.h - n * g.h, w: g.w, h: g.h };
+      if ((!P.dead && ov(test, P)) || L.boxes.some(b => !b.dead && ov(test, b)) || L.enemies.some(e => ov(test, e))) n = g.open;
+    }
+    if (n !== g.open) { g.snd -= dt; if (g.snd <= 0) { sfx('chain'); g.snd = 0.13; } if (n === g.target) sfx('clunk'); }
+    g.open = n; g.y = g.baseY - g.h - n * g.h;
+  }
+  for (const wb of L.webs) {
+    if (wb.gone || !wb.burn) continue;
+    wb.burn += dt;
+    if (Math.random() < dt * 50) parts.push({ x: wb.x + Math.random() * wb.w, y: wb.y + Math.random() * wb.h, vx: rnd(-20, 20), vy: rnd(-90, -30), life: rnd(0.3, 0.7), s: rnd(1.5, 3), c: Math.random() < 0.5 ? '#ffb14a' : '#ff5a1a', g: -0.05, glow: true });
+    if (wb.burn > 0.85) wb.gone = true;
+  }
+  for (const b of L.bridges) {
+    if (b.state !== 1) continue;
+    b.av += 7 * dt; b.ang += b.av * dt;
+    if (b.ang >= 0) {
+      b.ang = 0; b.state = 2; sfx('thud'); shake = Math.max(shake, 6);
+      b.rect = { x: b.px - 2, y: b.py + 1, w: b.len + 4, h: 11, bridge: true };
+      for (let i = 0; i < 14; i++) dust(b.px + b.len * Math.random(), b.py, 1);
+    }
+  }
+}
+function segDist(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, t = clamp(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy), 0, 1);
+  return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
+}
+const ropeTop = b => [b.px + Math.cos(b.ang) * b.len, b.py + Math.sin(b.ang) * b.len];
 
 /* ---------- priešai ir liepsna ---------- */
 function updateEnemy(e, dt) {
@@ -597,7 +707,14 @@ function updateShots(dt) {
     s.px = s.x; s.py = s.y; s.t += dt; s.life -= dt;
     s.x += s.vx * dt; s.y += Math.sin(s.t * 30) * 0.4;
     if (Math.random() < dt * 60) parts.push({ x: s.x - Math.sign(s.vx) * 4, y: s.y + rnd(-3, 3), vx: -s.vx * 0.1 + rnd(-30, 30), vy: rnd(-50, 10), life: rnd(0.15, 0.4), s: rnd(1.5, 3.5), c: Math.random() < 0.5 ? '#ffb14a' : '#ff5a1a', g: -0.1, glow: true });
-    let hit = solidAt(s.x, s.y);
+    let hit = false;
+    for (const b of L.bridges) {
+      if (b.state !== 0) continue;
+      const [tx, ty] = ropeTop(b);
+      if (segDist(s.x, s.y, tx, ty, b.sx, b.sy - 6) < 9) { b.state = 1; b.av = 0.4; sfx('snap'); embers(s.x, s.y, 16, 120, 30); hit = true; }
+    }
+    for (const wb of L.webs) if (!hit && !wb.gone && ov({ x: s.x - 5, y: s.y - 5, w: 10, h: 10 }, wb)) { if (!wb.burn) { wb.burn = 0.001; sfx('burn'); } hit = true; }
+    if (!hit) hit = solidAt(s.x, s.y);
     if (!hit) for (const e of L.enemies) {
       if (!e.alive || !ov({ x: s.x - 5, y: s.y - 5, w: 10, h: 10 }, e)) continue;
       e.hp--; e.hit = 0.18; e.kx = Math.sign(s.vx) * (e.type === 'brute' ? 60 : 160); hit = true; sfx('hit');
@@ -633,9 +750,14 @@ function update(dt) {
   if (L.ch) { L.ch.px = L.ch.x; L.ch.py = L.ch.y; }
 
   for (const p of L.plats) updatePlat(p, dt);
+  for (const b of L.boxes) { // dėžė virš plokštės įdubos — įsistato į ją
+    if (b.dead || !b.onGround) continue;
+    for (const pl of L.plates) if (!pl.flat && Math.abs(b.x + b.w / 2 - (pl.x + 16)) < 12 && b.y + b.h < pl.y - 20) { b.x = pl.x + 1; b.onGround = false; b.ground = null; b.vy = 60; if (P.grab === b) P.grab = null; sfx('clunk'); }
+  }
   for (const b of L.boxes) { if (b.dead) continue; b.vy = Math.min((b.vy || 0) + GRAV * dt, 900); moveY(b, b.vy * dt, b); if (b.y > ROWS * T + 100) b.dead = true; }
-  for (const s of L.saws) { const k = Math.sin(lt * s.sp + s.ph); s.x = s.cx + k * s.ax; s.y = s.cy + k * s.ay; s.rot += dt * 11; }
-  for (const p of L.pends) { const a = Math.sin(lt * p.sp + p.ph) * p.amp; p.x = p.ax + Math.sin(a) * p.len; p.y = p.ay + Math.cos(a) * p.len; p.rot += dt * 12; }
+  for (const s of L.saws) { s.lk = clamp(s.lk + (L.lock[s.grp] ? dt : -dt) * 0.8, 0, 1); const k = Math.sin(lt * s.sp + s.ph) * (1 - s.lk) - s.lk; s.x = s.cx + k * s.ax; s.y = s.cy + k * s.ay; s.rot += dt * 11 * (1 - s.lk); }
+  for (const p of L.pends) { p.lk = clamp(p.lk + (L.lock[p.grp] ? dt : -dt) * 0.7, 0, 1); const e = p.lk * p.lk * (3 - 2 * p.lk); const a = Math.sin(lt * p.sp + p.ph) * p.amp * (1 - e) + e * 1.35; p.x = p.ax + Math.sin(a) * p.len; p.y = p.ay + Math.cos(a) * p.len; p.rot += dt * 12 * (1 - e); }
+  updateWorld(dt);
   for (const e of L.enemies) if (e.alive) updateEnemy(e, dt);
   L.enemies = L.enemies.filter(e => e.alive);
   updateShots(dt);
@@ -774,7 +896,7 @@ function drawTerrain(cx) {
       if (pitStart !== null) { pits.push([pitStart, x, Math.min(lastSurf, y)]); roots.push([x, y, 1]); }
       pitStart = null;
     } else if (fin && cur) {
-      if (Math.abs(y - py) > 14) { cur.pts.push([x, py, 1], ['J', x, py, y], [x, y, 1]); roots.push([x, Math.min(py, y), y < py ? 1 : -1]); }
+      if (Math.abs(y - py) > 14) { cur.pts.push([x, py, 1], ['J', x, py, y], [x, y, 1]); if (Math.abs(y - py) > 40) roots.push([x, Math.min(py, y), y < py ? 1 : -1]); }
       else cur.pts.push([x, y, 0]);
     } else if (!fin && cur) {
       cur.pts.push([px + st, py, 1]); cur.x1 = px + st; runs.push(cur); cur = null;
@@ -972,9 +1094,81 @@ function drawExit() {
   ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx - 12, topY); ctx.lineTo(cx + 12, topY); ctx.lineTo(cx + e.w, bot); ctx.lineTo(cx - e.w, bot); ctx.closePath(); ctx.fill();
 }
 
+/* ---- mechanizmai ---- */
+function drawMechs(cy) {
+  // virvių tiltai
+  for (const b of L.bridges) {
+    ctx.save(); ctx.fillStyle = '#060504';
+    ctx.fillRect(b.sx - 3, b.sy - 16, 6, 18); // kuolas
+    ctx.translate(b.px, b.py); ctx.rotate(b.ang);
+    ctx.beginPath(); rr(-2, 0, b.len + 4, 11, 3); ctx.fill();
+    ctx.strokeStyle = 'rgba(80,70,60,0.35)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (let x = 16; x < b.len; x += 16) { ctx.moveTo(x, 1); ctx.lineTo(x, 10); }
+    ctx.stroke(); ctx.restore();
+  }
+  // vartai — geležinės grotos
+  for (const g of L.gates) {
+    ctx.fillStyle = '#050505'; ctx.strokeStyle = '#050505';
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(g.x + 4, cy - 60); ctx.lineTo(g.x + 4, g.y); ctx.moveTo(g.x + g.w - 4, cy - 60); ctx.lineTo(g.x + g.w - 4, g.y); ctx.stroke();
+    for (let i = 0; i < 3; i++) ctx.fillRect(g.x + 1 + i * 7, g.y, 3, g.h - 6);
+    for (let y = g.y + 6; y < g.y + g.h - 8; y += 26) ctx.fillRect(g.x - 1, y, g.w + 2, 3);
+    ctx.beginPath(); for (let i = 0; i < 3; i++) { const x = g.x + 2.5 + i * 7; ctx.moveTo(x - 2, g.y + g.h - 7); ctx.lineTo(x, g.y + g.h); ctx.lineTo(x + 2, g.y + g.h - 7); } ctx.fill();
+  }
+  // svirtys
+  for (const lv of L.levers) {
+    ctx.fillStyle = '#060606'; ctx.beginPath(); rr(lv.x - 9, lv.y - 7, 18, 8, 2); ctx.fill();
+    const a = -0.7 + lv.t * 1.4;
+    ctx.strokeStyle = '#080808'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lv.x, lv.y - 5); ctx.lineTo(lv.x + Math.sin(a) * 20, lv.y - 5 - Math.cos(a) * 20); ctx.stroke();
+  }
+  // slėgio plokštės
+  for (const pl of L.plates) { ctx.fillStyle = '#0a0908'; if (pl.flat) { ctx.beginPath(); rr(pl.x, pl.y - 4 + pl.down * 2.5, T, 5, 2); ctx.fill(); } else ctx.fillRect(pl.x + 2, pl.y - 5 + pl.down * 3, T - 4, 5); }
+}
+function drawMechGlow() {
+  const pulse = 0.6 + Math.sin(time * 2.2) * 0.2;
+  ctx.save(); ctx.lineCap = 'round';
+  // voratinkliai (šviesūs siūlai)
+  for (const wb of L.webs) {
+    if (wb.gone) continue;
+    const a = wb.burn ? Math.max(0, 1 - wb.burn / 0.85) : 1, cx = wb.x + wb.w / 2;
+    ctx.strokeStyle = wb.burn ? `rgba(255,150,70,${0.7 * a})` : 'rgba(190,190,185,0.32)'; ctx.lineWidth = 0.7; ctx.beginPath();
+    for (let k = 0; k < Math.ceil(wb.h / 34); k++) {
+      const cy0 = wb.y + 17 + k * 34;
+      for (let i = 0; i < 8; i++) { const an = i / 8 * Math.PI * 2; ctx.moveTo(cx, cy0); ctx.lineTo(cx + Math.cos(an) * 22, cy0 + Math.sin(an) * 20); }
+      for (let r = 6; r <= 18; r += 6) for (let i = 0; i <= 8; i++) { const an = i / 8 * Math.PI * 2, x = cx + Math.cos(an) * r, y = cy0 + Math.sin(an) * r * 0.9; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    }
+    ctx.moveTo(wb.x - 2, wb.y); ctx.lineTo(wb.x + wb.w + 2, wb.y + wb.h); ctx.moveTo(wb.x + wb.w + 2, wb.y); ctx.lineTo(wb.x - 2, wb.y + wb.h);
+    ctx.stroke();
+  }
+  // virvės tiltams
+  for (const b of L.bridges) {
+    if (b.state !== 0) continue;
+    const [tx, ty] = ropeTop(b);
+    ctx.strokeStyle = `rgba(215,190,150,${0.35 + pulse * 0.2})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(b.sx, b.sy - 6); ctx.stroke();
+    ctx.fillStyle = `rgba(255,190,140,${0.5 * pulse})`; ctx.beginPath(); ctx.arc(b.sx, b.sy - 8, 2, 0, 7); ctx.fill();
+  }
+  // svirčių rankenos ir vartų kraštai
+  ctx.shadowColor = 'rgba(255,140,80,0.7)'; ctx.shadowBlur = 6;
+  for (const lv of L.levers) {
+    const a = -0.7 + lv.t * 1.4, kx = lv.x + Math.sin(a) * 20, ky = lv.y - 5 - Math.cos(a) * 20;
+    ctx.fillStyle = lv.on ? 'rgba(255,170,90,0.95)' : `rgba(220,205,190,${0.55 + pulse * 0.3})`; ctx.beginPath(); ctx.arc(kx, ky, 2.6, 0, 7); ctx.fill();
+  }
+  ctx.strokeStyle = `rgba(200,190,180,${0.18 + pulse * 0.12})`; ctx.lineWidth = 0.8; ctx.beginPath();
+  for (const g of L.gates) for (let i = 0; i < 3; i++) { const x = g.x + 1.5 + i * 7; ctx.moveTo(x, g.y + 2); ctx.lineTo(x, g.y + g.h - 8); }
+  for (const pl of L.plates) { const yy = pl.flat ? pl.y - 4 + pl.down * 2.5 : pl.y - 5 + pl.down * 3; ctx.moveTo(pl.x + 3, yy); ctx.lineTo(pl.x + T - 3, yy); }
+  ctx.stroke();
+  // užuominos
+  ctx.shadowBlur = 0; ctx.textAlign = 'center'; ctx.font = 'italic 10.5px Georgia, serif';
+  for (const h of L.hints) {
+    const d = Math.abs(P.x - h.col * T);
+    const a = clamp(1 - (d - 120) / 200, 0, 1) * 0.55;
+    if (a <= 0) continue;
+    ctx.fillStyle = `rgba(215,200,185,${a})`; ctx.fillText(isTouch ? h.tc : h.kb, h.col * T + 16, h.y);
+  }
+  ctx.restore();
+}
 /* ---- velniukas ---- */
 function devilPose() {
-  const f = P.face, run = P.onGround && Math.abs(P.vx) > 20, ph = P.anim, pushing = P.pushT > 0;
+  const f = P.face, run = P.onGround && Math.abs(P.vx) > 20, ph = P.anim, pushing = P.pushT > 0 || !!P.grab;
   const lean = pushing ? f * 3.5 : run ? f * 1.4 : 0;
   const bob = run ? Math.abs(Math.sin(ph)) * -1.2 : Math.sin(time * 2.2) * 0.5;
   return { f, run, ph, pushing, lean, bob, hx: lean + f, hy: -25 + bob };
@@ -1153,6 +1347,9 @@ function collectLights() {
   for (const s of shots) out.push({ x: IX(s), y: IY(s), r: 130 * fl, a: 0.95, c: [255, 120, 30], ca: 0.3 });
   for (const f of flashes) out.push({ x: f.x, y: f.y, r: f.r, a: f.life / f.max, c: [255, 110, 30], ca: 0.35 * f.life / f.max });
   if (L.exit) { const e = L.exit; out.push({ x: e.x + e.w / 2, y: e.y + e.h - 20, r: 300, a: 0.95, c: [220, 230, 255], ca: 0.12 }); }
+  for (const wb of L.webs) if (wb.burn && !wb.gone) out.push({ x: wb.x + wb.w / 2, y: wb.y + wb.h / 2, r: 170, a: 0.9, c: [255, 110, 30], ca: 0.3 });
+  for (const lv of L.levers) out.push({ x: lv.x, y: lv.y - 18, r: 44, a: 0.4, c: [255, 150, 90], ca: 0.06 });
+  for (const b of L.bridges) if (b.state === 0) out.push({ x: b.sx, y: b.sy - 10, r: 50, a: 0.35, c: [255, 170, 110], ca: 0.05 });
   for (const tr of L.traps) out.push({ x: tr.x + tr.w / 2, y: tr.y, r: 46, a: 0.4, c: [255, 150, 90], ca: 0.07 });
   for (let i = 0; i < L.spikes.length; i++) { const sp = L.spikes[i]; if (i && L.spikes[i - 1].c === sp.c - 1) continue; out.push({ x: sp.x + 16, y: surf(sp.x + 16) - 8, r: 52, a: 0.35, c: [255, 150, 90], ca: 0.06 }); }
   for (const e of L.enemies) out.push({ x: IX(e) + e.w / 2, y: IY(e) + 8, r: 38, a: 0.35, c: e.type === 'wraith' ? [150, 170, 255] : [255, 30, 20], ca: 0.12 });
@@ -1230,7 +1427,7 @@ function render(alpha) {
   drawExit();
   drawHazardsBehind(cy);
   drawTerrain(cx); drawBlocks(x0, x1); drawSpikes(x0, x1);
-  drawPlats(cy); drawBoxes(); drawTraps();
+  drawMechs(cy); drawPlats(cy); drawBoxes(); drawTraps();
   for (const e of L.enemies) drawEnemy(e);
   drawDevil(); drawParts(false);
   drawWater(x0, x1);
@@ -1243,7 +1440,7 @@ function render(alpha) {
   drawLighting(cx, cy);
   // švytintys dalykai — virš tamsos
   ctx.setTransform(s, 0, 0, s, (-cx + shx) * s, (-cy + shy) * s);
-  drawTrapGlints(x0, x1);
+  drawTrapGlints(x0, x1); drawMechGlow();
   for (const e of L.enemies) drawEnemyGlow(e);
   drawShadowEyes();
   drawDevilGlow();
@@ -1265,7 +1462,7 @@ function render(alpha) {
     text('IT', m * 0.3, H * 0.4, fl, m * 0.04, '#b81818', 'rgba(255,50,10,0.9)');
     text(isTouch ? 'paliesk ekraną' : 'spausk bet kurį klavišą', m * 0.042, H * 0.64, pulse, 2, '#cfc7bc');
     if (saved > 0) text('tęsti nuo ' + ROMAN[saved] + ' lygio', m * 0.03, H * 0.71, 0.55, 1, '#cfc7bc');
-    if (!isTouch) text('← →  judėti  ·  tarpas  šuolis (dukart – aukščiau)  ·  X / F  liepsna  ·  R  iš naujo  ·  M  garsas  ·  P  pauzė' + (saved > 0 ? '  ·  N  naujas' : ''), m * 0.022, H * 0.86, 0.45, 1, '#cfc7bc');
+    if (!isTouch) text('← →  judėti  ·  tarpas  šuolis (dukart – aukščiau)  ·  X / F  liepsna  ·  E / Shift  griebti, svirtis  ·  R  iš naujo  ·  M  garsas  ·  P  pauzė' + (saved > 0 ? '  ·  N  naujas' : ''), m * 0.022, H * 0.86, 0.45, 1, '#cfc7bc');
     newGameRect = null;
     if (isTouch && saved > 0) {
       const sz = m * 0.034; ctx.save(); ctx.font = `${sz}px Georgia, serif`; ctx.fillStyle = 'rgba(220,210,200,0.6)'; ctx.textAlign = 'right';
@@ -1295,12 +1492,13 @@ addEventListener('keydown', e => {
   if (k === 'KeyM') { toggleMute(); return; }
   if (anyKey(k)) return;
   if (['ArrowUp', 'Space', 'KeyW', 'KeyZ'].includes(k) && !e.repeat) jumpQ = true;
+  if (['KeyE', 'ShiftLeft', 'ShiftRight', 'KeyS', 'ArrowDown'].includes(k) && !e.repeat) actQ = true;
   if ((k === 'KeyP' || k === 'Escape') && state === 'play') setPause(!paused);
   if (k === 'KeyR' && state === 'play' && !P.dead && !paused) die('fall');
   keys[k] = true;
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; touch.l = touch.r = touch.j = touch.f = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; touch.l = touch.r = touch.j = touch.f = touch.g = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') setPause(true); });
 cv.addEventListener('pointerdown', e => {
   if (state === 'title' && newGameRect) {
@@ -1312,13 +1510,13 @@ cv.addEventListener('pointerdown', e => {
 });
 function bindBtn(id, key) {
   const el = document.getElementById(id);
-  const on = e => { e.preventDefault(); if (paused) return; touch[key] = true; el.classList.add('on'); if (key === 'j') jumpQ = true; initAudio(); };
+  const on = e => { e.preventDefault(); if (paused) return; touch[key] = true; el.classList.add('on'); if (key === 'j') jumpQ = true; if (key === 'g') actQ = true; initAudio(); };
   const off = e => { e.preventDefault(); touch[key] = false; el.classList.remove('on'); };
   el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off);
   el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
   el.addEventListener('contextmenu', e => e.preventDefault());
 }
-bindBtn('bl', 'l'); bindBtn('br', 'r'); bindBtn('bj', 'j'); bindBtn('bf', 'f');
+bindBtn('bl', 'l'); bindBtn('br', 'r'); bindBtn('bj', 'j'); bindBtn('bf', 'f'); bindBtn('bg', 'g');
 // pauzė ir meniu
 const menu = document.getElementById('menu'), pb = document.getElementById('pb');
 function showHud(v) { document.getElementById('touch').style.display = v && isTouch ? 'block' : 'none'; pb.style.display = v ? 'flex' : 'none'; }
@@ -1326,7 +1524,7 @@ function setPause(v) {
   if (state !== 'play' && v) return;
   paused = v; menu.style.display = v ? 'flex' : 'none'; pb.style.display = v || state !== 'play' ? 'none' : 'flex';
   document.getElementById('mMute').textContent = 'garsas: ' + (muted ? 'išjungtas' : 'įjungtas');
-  for (const k in keys) keys[k] = false; touch.l = touch.r = touch.j = touch.f = false;
+  for (const k in keys) keys[k] = false; touch.l = touch.r = touch.j = touch.f = touch.g = false;
   document.querySelectorAll('.btn.on').forEach(b => b.classList.remove('on'));
   if (AC) { if (v) AC.suspend(); else AC.resume(); }
 }

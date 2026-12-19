@@ -4,6 +4,14 @@ Niūrus, tamsus platformeris naršyklei. Mažas raudonas velniukas IT su švytin
 
 Žaidimą sudaro vienas `index.html` failas. Jam nereikia jokių bibliotekų ar paveikslėlių. Niūrią muziką ir garsus naršyklė sugeneruoja pati: žemą dūzgimą, šnabždesius, varpą, širdies plakimą ir griaustinį.
 
+## Galvosūkiai ir sąveika
+
+- **Dėžės**: jas galima stumti, o laikant E / ✋ – ir traukti.
+- **Svirtys**: atidaro vartus arba sustabdo švytuokles.
+- **Slėgio plokštės**: ant jų užstumta ar užtraukta dėžė laiko vartus atvirus.
+- **Voratinkliai**: užtveria kelią, juos reikia sudeginti liepsna.
+- **Virvės tiltai**: sudegini virvę ir lenta nukrenta per bedugnę.
+
 ## Priešai
 
 - **Šliužas**: žemai šliaužiantis padaras raudonomis akimis. Jį sudegina 2 šūviai.
@@ -27,6 +35,7 @@ Niūrus, tamsus platformeris naršyklei. Mažas raudonas velniukas IT su švytin
 | Judėti | ← → arba A D | ◀ ▶ mygtukai |
 | Šokti (paspaudus antrą kartą ore – aukščiau) | Tarpas, ↑, W | ▲ mygtukas |
 | Liepsna | X, F, J, K arba Ctrl | 🔥 mygtukas |
+| Griebti dėžę (laikyti) / patraukti svirtį | E, Shift, S arba ↓ | ✋ mygtukas |
 | Pradėti nuo kontrolinio taško | R | — |
 | Pauzė (meniu: tęsti, garsas, nuo kontrolinio taško, į pradžią) | P arba Esc, arba ⏸ mygtukas | ⏸ mygtukas viršuje |
 | Garsas įjungti / išjungti | M | — |
@@ -67,6 +76,9 @@ Kiekvienas lygis aprašytas `index.html` faile kaip funkcija (`lv1` … `lv5`). 
 - `SP(L, nuo, iki, viršus)`: spygliai
 - `WA(L, nuo, iki, paviršius)`: vanduo
 - `EN(L, 'crawler' | 'wraith' | 'brute', x, eilutė)`: priešas
+- `GATE(L, id, x, aukštis)`, `LEVER(L, x, { gates: [id] })`, `PLATE(L, x, id, plokščia?)`: vartai, svirtis, slėgio plokštė
+- `WEB(L, x, aukštis)`: voratinklis, `BRIDGE(L, kraštas, ilgis, kuolas)`: virvės tiltas
+- `HINT(L, x, 'tekstas')`: užuomina
 - `BOX`: dėžė, `TRAP`: spąstai, `SAW`: pjūklas, `PEND`: švytuoklė
 - `MP`, `VP`: horizontaliai ir vertikaliai judančios platformos
 - `FP`: krentanti lenta
